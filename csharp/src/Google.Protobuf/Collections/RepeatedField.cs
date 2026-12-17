@@ -198,6 +198,8 @@ namespace Google.Protobuf.Collections
         )
             where TCollection : IReadOnlyList<T>
         {
+            // Preserve the parameter name reported by Enumerable.Count for a null collection.
+            ProtoPreconditions.CheckNotNullUnconstrained(value: array, name: "source");
             return RepeatedFieldCalculateSize(codec, array.Count, array);
         }
 
