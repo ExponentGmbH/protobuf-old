@@ -225,38 +225,25 @@ namespace Google.Protobuf
             }
             else
             {
-                // If we reached here, it means we've ran into a nested message with older generated code
-                // which doesn't provide the InternalMergeFrom method that takes a ParseContext.
-                // With a slight performance overhead, we can still parse this message just fine,
-                // but we need to find the original CodedInputStream instance that initiated this
-                // parsing process and make sure its internal state is up to date.
-                // Note that this performance overhead is not very high (basically copying contents of a struct)
-                // and it will only be incurred in case the application mixes older and newer generated code.
-                // Regenerating the code from .proto files will remove this overhead because it will
-                // generate the InternalMergeFrom method we need.
-
-                if (ctx.state.CodedInputStream == null)
+                // Older messages require the original coded reader, or one created lazily
+                // over the original array. Direct span and sequence inputs provide neither.
+                var codedInput = ctx.state.CodedInputStream;
+                if (codedInput == null)
                 {
-                    // This can only happen when the parsing started without providing a CodedInputStream instance
-                    // (e.g. ParseContext was created directly from a ReadOnlySequence).
-                    // That also means that one of the new parsing APIs was used at the top level
-                    // and in such case it is reasonable to require that all the nested message provide
-                    // up-to-date generated code with ParseContext support (and fail otherwise).
                     throw new InvalidProtocolBufferException($"Message {message.GetType().Name} doesn't provide the generated method that enables ParseContext-based parsing. You might need to regenerate the generated protobuf code.");
                 }
 
-                ctx.CopyStateTo(ctx.state.CodedInputStream);
+                ctx.CopyStateTo(codedInput);
                 try
                 {
-                    // fallback parse using the CodedInputStream that started current parsing tree
                     // Only a message without IBufferMessage gets here; this is its one parsing entry point and it is the parse target.
 #pragma warning disable CS0618
-                    message.MergeFrom(ctx.state.CodedInputStream);
+                    message.MergeFrom(codedInput);
 #pragma warning restore CS0618
                 }
                 finally
                 {
-                    ctx.LoadStateFrom(ctx.state.CodedInputStream);
+                    ctx.LoadStateFrom(codedInput);
                 }
             }
         }

@@ -63,8 +63,7 @@ namespace Google.Protobuf
         internal int sizeLimit;
         internal int recursionLimit;
 
-        // If non-null, the top level parse method was started with given coded input stream as an argument
-        // which also means we can potentially fallback to calling MergeFrom(CodedInputStream cis) if needed.
+        // Array inputs materialize the coded reader only when a legacy message requires it.
         internal CodedInputStream CodedInputStream => segmentedBufferHelper.CodedInputStream;
 
         /// <summary>

@@ -46,8 +46,25 @@ namespace Google.Protobuf
 
         // Deserialize and Any know only IMessage. Generated messages expose their parser via
         // the descriptor. An explicit parser always supplies its own factory and merge behavior.
-        internal static FieldCodec<T>.InputMerger GetStructMerger<T>(ref T message) where T : IMessage =>
-            typeof(T).IsValueType ? message.Descriptor?.Parser?.structMerger as FieldCodec<T>.InputMerger : null;
+        internal static FieldCodec<T>.InputMerger GetStructMerger<T>(ref T message) where T : IMessage
+        {
+            if (!typeof(T).IsValueType)
+            {
+                return null;
+            }
+            Reflection.MessageDescriptor descriptor;
+            try
+            {
+                descriptor = message.Descriptor;
+            }
+            catch (Exception exception) when (exception is TypeInitializationException or NotSupportedException or NotImplementedException)
+            {
+                // Binary parsing can still use the original interface path if a handwritten
+                // message lacks a descriptor or a sibling's reflection metadata cannot load.
+                return null;
+            }
+            return descriptor?.Parser?.structMerger as FieldCodec<T>.InputMerger;
+        }
 
         /// <summary>
         /// Creates a template instance ready for population.

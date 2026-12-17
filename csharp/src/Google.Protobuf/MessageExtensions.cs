@@ -13,6 +13,7 @@ using System.Collections;
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Security;
 
 namespace Google.Protobuf
@@ -325,8 +326,18 @@ namespace Google.Protobuf
             ProtoPreconditions.CheckNotNull(data, nameof(data));
             if (merger != null)
             {
-                return message.MergeFrom(data: data.AsSpan(start: offset, length: length), discardUnknownFields: discardUnknownFields,
-                    registry: registry, merger: merger);
+                // Validate the slice but keep absolute offsets so a legacy child can read
+                // from the same array at the current position without copying the payload.
+                var slice = data.AsSpan(start: offset, length: length);
+                ParseContext.Initialize(buffer: data.AsSpan(), ctx: out ParseContext context);
+                SegmentedBufferHelper.Initialize(buffer: data, instance: out context.state.segmentedBufferHelper);
+                context.state.bufferPos = offset;
+                context.state.bufferSize = offset + slice.Length;
+                context.DiscardUnknownFields = discardUnknownFields;
+                context.ExtensionRegistry = registry;
+                merger(ctx: ref context, value: ref message);
+                ParsingPrimitivesMessages.CheckReadEndOfStreamTag(ref context.state);
+                return message;
             }
             using var input = new CodedInputStream(buffer: data, offset: offset, length: length)
             {
@@ -344,14 +355,15 @@ namespace Google.Protobuf
         {
             ProtoPreconditions.CheckNotNullUnconstrained(message, nameof(message));
             ProtoPreconditions.CheckNotNull(data, nameof(data));
-            if (merger != null)
+            if (merger != null && MemoryMarshal.TryGetArray(data.Memory, out var segment))
             {
-                return message.MergeFrom(data: data.Span, discardUnknownFields: discardUnknownFields, registry: registry, merger: merger);
+                return message.MergeFrom(data: segment.Array, offset: segment.Offset, length: segment.Count,
+                    discardUnknownFields: discardUnknownFields, registry: registry, merger: merger);
             }
             using var input = data.CreateCodedInput();
             input.DiscardUnknownFields = discardUnknownFields;
             input.ExtensionRegistry = registry;
-            input.ReadRawMessage(message: ref message, merger: null);
+            input.ReadRawMessage(message: ref message, merger: merger);
             input.CheckReadEndOfStreamTag();
             return message;
         }
