@@ -55,6 +55,13 @@ namespace Google.Protobuf
             Assert.AreEqual(expected: 42, actual: parsed.Value);
         }
 
+        [Test]
+        public void DeserializeStructWithoutDescriptor()
+        {
+            var parsed = MessageExtensions.Deserialize<ScalarMessage>(new byte[] { 8, 42 });
+            Assert.AreEqual(expected: 42, actual: parsed.Value);
+        }
+
         private struct ScalarMessage : IMessage<ScalarMessage>, IBufferMessage
         {
             public int Value;

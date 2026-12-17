@@ -8,7 +8,6 @@
 #endregion
 
 using System;
-using System.Buffers;
 using System.Collections.Generic;
 using System.Security;
 using Google.Protobuf.Collections;
@@ -147,17 +146,13 @@ namespace Google.Protobuf
             // Read it as if we'd seen input with no data (i.e. create a "default" message).
             if (value == null)
             {
-                if (ctx.state.CodedInputStream != null)
+                ParseContext.Initialize(buffer: ZeroLengthMessageStreamData.AsSpan(), ctx: out ParseContext emptyValue);
+                if (ctx.state.segmentedBufferHelper.SupportsLegacyMessages)
                 {
-                    // the decoded message might not support parsing from ParseContext, so
-                    // we need to allow fallback to the legacy MergeFrom(CodedInputStream) parsing.
-                    value = codec.ValueCodec.Read(new CodedInputStream(ZeroLengthMessageStreamData));
+                    SegmentedBufferHelper.Initialize(buffer: ZeroLengthMessageStreamData,
+                        instance: out emptyValue.state.segmentedBufferHelper);
                 }
-                else
-                {
-                    ParseContext.Initialize(new ReadOnlySequence<byte>(ZeroLengthMessageStreamData), out ParseContext zeroLengthCtx);
-                    value = codec.ValueCodec.Read(ref zeroLengthCtx);
-                }
+                value = codec.ValueCodec.Read(ref emptyValue);
             }
 
             CheckReadEndOfStreamTag(ref ctx.state);

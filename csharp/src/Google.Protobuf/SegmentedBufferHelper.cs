@@ -89,6 +89,8 @@ namespace Google.Protobuf
 
         public int? TotalLength => totalLength;
 
+        internal bool SupportsLegacyMessages => inputSource != null;
+
         public CodedInputStream CodedInputStream
         {
             get
