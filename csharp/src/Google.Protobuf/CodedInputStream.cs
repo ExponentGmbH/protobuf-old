@@ -640,12 +640,20 @@ namespace Google.Protobuf
         /// (parser will proceed until the end of the current limit)
         /// NOTE: this method needs to be public because it's invoked by the generated code - e.g. msg.MergeFrom(CodedInputStream input) method
         /// </summary>
-        public void ReadRawMessage(IMessage message)
+        public void ReadRawMessage(IMessage message) => ReadRawMessage(message: ref message, merger: null);
+
+        /// <summary>
+        /// Reads directly into a generated struct without boxing its current value.
+        /// </summary>
+        public void ReadRawMessage<T>(ref T message) where T : struct, IBufferMessage =>
+            ReadRawMessage(message: ref message, merger: MessageParser.StructMerger<T>());
+
+        internal void ReadRawMessage<T>(ref T message, FieldCodec<T>.InputMerger merger) where T : IMessage
         {
             ParseContext.Initialize(this, out ParseContext ctx);
             try
             {
-                ParsingPrimitivesMessages.ReadRawMessage(ref ctx, message);
+                ParsingPrimitivesMessages.ReadRawMessage(ctx: ref ctx, message: ref message, merger: merger);
             }
             finally
             {

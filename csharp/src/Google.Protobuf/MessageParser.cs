@@ -21,16 +21,33 @@ namespace Google.Protobuf
     public class MessageParser
     {
         private readonly Func<IMessage> factory;
+        private protected readonly Delegate structMerger;
         private protected bool DiscardUnknownFields { get; }
 
         internal ExtensionRegistry Extensions { get; }
 
-        internal MessageParser(Func<IMessage> factory, bool discardUnknownFields, ExtensionRegistry extensions)
+        internal MessageParser(Func<IMessage> factory, bool discardUnknownFields, ExtensionRegistry extensions, Delegate structMerger = null)
         {
             this.factory = factory;
             DiscardUnknownFields = discardUnknownFields;
             Extensions = extensions;
+            this.structMerger = structMerger;
         }
+
+        /// <summary>
+        /// Creates a parser that merges directly into a generated struct, including when
+        /// the message implements <see cref="IBufferMessage"/> explicitly.
+        /// </summary>
+        public static MessageParser<T> CreateStruct<T>(Func<T> factory) where T : struct, IMessage<T>, IBufferMessage =>
+            new MessageParser<T>(factory: factory, discardUnknownFields: false, extensions: null, structMerger: StructMerger<T>());
+
+        internal static FieldCodec<T>.InputMerger StructMerger<T>() where T : struct, IBufferMessage =>
+            static (ref ParseContext input, ref T message) => message.InternalMergeFrom(ref input);
+
+        // Deserialize and Any know only IMessage. Generated messages expose their parser via
+        // the descriptor. An explicit parser always supplies its own factory and merge behavior.
+        internal static FieldCodec<T>.InputMerger GetStructMerger<T>(ref T message) where T : IMessage =>
+            typeof(T).IsValueType ? message.Descriptor?.Parser?.structMerger as FieldCodec<T>.InputMerger : null;
 
         /// <summary>
         /// Creates a template instance ready for population.
@@ -141,7 +158,7 @@ namespace Google.Protobuf
         public IMessage ParseFrom(CodedInputStream input)
         {
             IMessage message = factory();
-            MergeFrom(message, input);
+            MergeFrom(message: ref message, codedInput: input);
             return message;
         }
 
@@ -164,7 +181,7 @@ namespace Google.Protobuf
         }
 
         // TODO: When we're using a C# 7.1 compiler, make this private protected.
-        internal void MergeFrom(IMessage message, CodedInputStream codedInput)
+        internal void MergeFrom<T>(ref T message, CodedInputStream codedInput) where T : IMessage
         {
             bool originalDiscard = codedInput.DiscardUnknownFields;
             ExtensionRegistry originalRegistry = codedInput.ExtensionRegistry;
@@ -172,7 +189,7 @@ namespace Google.Protobuf
             {
                 codedInput.DiscardUnknownFields = DiscardUnknownFields;
                 codedInput.ExtensionRegistry = Extensions;
-                codedInput.ReadRawMessage(message: message);
+                codedInput.ReadRawMessage(message: ref message, merger: structMerger as FieldCodec<T>.InputMerger);
             }
             finally
             {
@@ -219,13 +236,8 @@ namespace Google.Protobuf
     /// <typeparam name="T">The type of message to be parsed.</typeparam>
     public sealed class MessageParser<T> : MessageParser where T : IMessage<T>
     {
-        // Implementation note: all the methods here *could* just delegate up to the base class and cast the result.
-        // The current implementation avoids a virtual method call and a cast, which *may* be significant in some cases.
-        // Benchmarking work is required to measure the significance - but it's only a few lines of code in any case.
-        // The API wouldn't change anyway - just the implementation - so this work can be deferred.
-        // Every parse below holds the message as IMessage. Each call taking an IMessage would otherwise box its own copy
-        // of a struct T, so the data would land in that copy and an empty T would be returned.
         private readonly Func<T> factory;
+        private FieldCodec<T>.InputMerger Merger => structMerger as FieldCodec<T>.InputMerger;
 
         /// <summary>
         /// Creates a new parser.
@@ -239,7 +251,8 @@ namespace Google.Protobuf
         {
         }
 
-        internal MessageParser(Func<T> factory, bool discardUnknownFields, ExtensionRegistry extensions) : base(() => factory(), discardUnknownFields, extensions)
+        internal MessageParser(Func<T> factory, bool discardUnknownFields, ExtensionRegistry extensions, FieldCodec<T>.InputMerger structMerger = null)
+            : base(() => factory(), discardUnknownFields, extensions, structMerger)
         {
             this.factory = factory;
         }
@@ -260,9 +273,7 @@ namespace Google.Protobuf
         /// <returns>The newly parsed message.</returns>
         public new T ParseFrom(byte[] data)
         {
-            IMessage message = factory();
-            message.MergeFrom(data, DiscardUnknownFields, Extensions);
-            return (T) message;
+            return factory().MergeFrom(data: data, discardUnknownFields: DiscardUnknownFields, registry: Extensions, merger: Merger);
         }
 
         /// <summary>
@@ -274,9 +285,7 @@ namespace Google.Protobuf
         /// <returns>The newly parsed message.</returns>
         public new T ParseFrom(byte[] data, int offset, int length)
         {
-            IMessage message = factory();
-            message.MergeFrom(data, offset, length, DiscardUnknownFields, Extensions);
-            return (T) message;
+            return factory().MergeFrom(data: data, offset: offset, length: length, discardUnknownFields: DiscardUnknownFields, registry: Extensions, merger: Merger);
         }
 
         /// <summary>
@@ -286,9 +295,7 @@ namespace Google.Protobuf
         /// <returns>The parsed message.</returns>
         public new T ParseFrom(ByteString data)
         {
-            IMessage message = factory();
-            message.MergeFrom(data, DiscardUnknownFields, Extensions);
-            return (T) message;
+            return factory().MergeFrom(data: data, discardUnknownFields: DiscardUnknownFields, registry: Extensions, merger: Merger);
         }
 
         /// <summary>
@@ -298,9 +305,7 @@ namespace Google.Protobuf
         /// <returns>The parsed message.</returns>
         public new T ParseFrom(Stream input)
         {
-            IMessage message = factory();
-            message.MergeFrom(input, DiscardUnknownFields, Extensions);
-            return (T) message;
+            return factory().MergeFrom(input: input, discardUnknownFields: DiscardUnknownFields, registry: Extensions, merger: Merger);
         }
 
         /// <summary>
@@ -311,9 +316,7 @@ namespace Google.Protobuf
         [SecuritySafeCritical]
         public new T ParseFrom(ReadOnlySequence<byte> data)
         {
-            IMessage message = factory();
-            message.MergeFrom(data, DiscardUnknownFields, Extensions);
-            return (T) message;
+            return factory().MergeFrom(data: data, discardUnknownFields: DiscardUnknownFields, registry: Extensions, merger: Merger);
         }
 
         /// <summary>
@@ -324,9 +327,7 @@ namespace Google.Protobuf
         [SecuritySafeCritical]
         public new T ParseFrom(ReadOnlySpan<byte> data)
         {
-            IMessage message = factory();
-            message.MergeFrom(data, DiscardUnknownFields, Extensions);
-            return (T) message;
+            return factory().MergeFrom(data: data, discardUnknownFields: DiscardUnknownFields, registry: Extensions, merger: Merger);
         }
 
         /// <summary>
@@ -340,9 +341,7 @@ namespace Google.Protobuf
         /// <returns>The parsed message.</returns>
         public new T ParseDelimitedFrom(Stream input)
         {
-            IMessage message = factory();
-            message.MergeDelimitedFrom(input, DiscardUnknownFields, Extensions);
-            return (T) message;
+            return factory().MergeDelimitedFrom(input: input, discardUnknownFields: DiscardUnknownFields, registry: Extensions, merger: Merger);
         }
 
         /// <summary>
@@ -352,9 +351,9 @@ namespace Google.Protobuf
         /// <returns>The parsed message.</returns>
         public new T ParseFrom(CodedInputStream input)
         {
-            IMessage message = factory();
-            MergeFrom(message, input);
-            return (T) message;
+            T message = factory();
+            MergeFrom(message: ref message, codedInput: input);
+            return message;
         }
 
         /// <summary>
@@ -366,6 +365,7 @@ namespace Google.Protobuf
         /// <exception cref="InvalidProtocolBufferException">The JSON does not represent a Protocol Buffers message correctly</exception>
         public new T ParseJson(string json)
         {
+            // Reflection sets fields on an IMessage, so a struct must use one box for all writes.
             IMessage message = factory();
             JsonParser.Default.Merge(message, json);
             return (T) message;
@@ -377,7 +377,7 @@ namespace Google.Protobuf
         /// <param name="discardUnknownFields">Whether or not to discard unknown fields when parsing.</param>
         /// <returns>A newly configured message parser.</returns>
         public new MessageParser<T> WithDiscardUnknownFields(bool discardUnknownFields) =>
-            new MessageParser<T>(factory, discardUnknownFields, Extensions);
+            new MessageParser<T>(factory, discardUnknownFields, Extensions, Merger);
 
         /// <summary>
         /// Creates a new message parser which registers extensions from the specified registry upon creating the message instance
@@ -385,6 +385,6 @@ namespace Google.Protobuf
         /// <param name="registry">The extensions to register</param>
         /// <returns>A newly configured message parser.</returns>
         public new MessageParser<T> WithExtensionRegistry(ExtensionRegistry registry) =>
-            new MessageParser<T>(factory, DiscardUnknownFields, registry);
+            new MessageParser<T>(factory, DiscardUnknownFields, registry, Merger);
     }
 }

@@ -131,10 +131,20 @@ void MessageGenerator::Generate(io::Printer* printer) {
   printer->Indent();
 
   // All static fields and properties
+  if (!MessageIsReference(*descriptor_)) {
+    printer->Print(vars,
+        "#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE\n"
+        "private static readonly pb::MessageParser<$class_name$> _parser = "
+        "pb::MessageParser.CreateStruct(() => new $class_name$());\n"
+        "#else\n");
+  }
   printer->Print(
       vars,
       "private static readonly pb::MessageParser<$class_name$> _parser = new "
       "pb::MessageParser<$class_name$>(() => new $class_name$());\n");
+  if (!MessageIsReference(*descriptor_)) {
+    printer->Print("#endif\n");
+  }
 
   if (MessageIncludesUndefinedFields(*descriptor_)) {
     printer->Print(
@@ -789,11 +799,7 @@ void MessageGenerator::GenerateMergingMethods(io::Printer* printer) {
   if (MessageIsReference(*descriptor_)) {
     printer->Print("input.ReadRawMessage(this);\n");
   } else {
-    // Passing `this` would box a copy of the struct, and what was read would stay in that copy.
-    printer->Print(vars,
-                   "pb::IMessage boxed = this;\n"
-                   "input.ReadRawMessage(boxed);\n"
-                   "this = ($class_name$) boxed;\n");
+    printer->Print("input.ReadRawMessage(ref this);\n");
   }
   printer->Outdent();
   printer->Print("#else\n");

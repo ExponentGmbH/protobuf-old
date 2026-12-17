@@ -52,7 +52,11 @@ namespace Google.Protobuf.WellKnownTypes
         public bool Is(MessageDescriptor descriptor)
         {
             ProtoPreconditions.CheckNotNull(descriptor, nameof(descriptor));
-            return GetTypeName(TypeUrl) == descriptor.FullName;
+            int lastSlash = TypeUrl.LastIndexOf('/');
+            string fullName = descriptor.FullName;
+            return lastSlash == -1 ? fullName == "" :
+                TypeUrl.Length - lastSlash - 1 == fullName.Length &&
+                TypeUrl.EndsWith(value: fullName, comparisonType: System.StringComparison.Ordinal);
         }
 
         /// <summary>
@@ -64,17 +68,13 @@ namespace Google.Protobuf.WellKnownTypes
         /// <exception cref="InvalidProtocolBufferException">The target message type doesn't match the type URL in this message</exception>
         public T Unpack<T>() where T : IMessage, new()
         {
-            // Note: this doesn't perform as well is it might. We could take a MessageParser<T> in an alternative overload,
-            // which would be expected to perform slightly better... although the difference is likely to be negligible.
-            // Held as IMessage: MergeFrom on a struct T would box a copy, and the data would land there.
-            IMessage target = new T();
-            if (GetTypeName(TypeUrl) != target.Descriptor.FullName)
+            T target = new T();
+            if (!Is(target.Descriptor))
             {
                 throw new InvalidProtocolBufferException(
                     $"Full type name for {target.Descriptor.Name} is {target.Descriptor.FullName}; Any message's type url is {TypeUrl}");
             }
-            target.MergeFrom(data: Value, discardUnknownFields: false, registry: null);
-            return (T) target;
+            return target.MergeFrom(data: Value, discardUnknownFields: false, registry: null, merger: MessageParser.GetStructMerger(ref target));
         }
 
         /// <summary>
@@ -87,15 +87,13 @@ namespace Google.Protobuf.WellKnownTypes
         {
             // Note: deliberately avoid writing anything to result until the end, in case it's being
             // monitored by other threads. (That would be a bug in the calling code, but let's not make it worse.)
-            // Held as IMessage: MergeFrom on a struct T would box a copy, and the data would land there.
-            IMessage target = new T();
-            if (GetTypeName(TypeUrl) != target.Descriptor.FullName)
+            T target = new T();
+            if (!Is(target.Descriptor))
             {
-                result = default; // Can't use null as there's no class constraint, but this always *will* be null in real usage.
+                result = default;
                 return false;
             }
-            target.MergeFrom(data: Value, discardUnknownFields: false, registry: null);
-            result = (T) target;
+            result = target.MergeFrom(data: Value, discardUnknownFields: false, registry: null, merger: MessageParser.GetStructMerger(ref target));
             return true;
         }
 

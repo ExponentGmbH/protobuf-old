@@ -202,6 +202,21 @@ namespace Google.Protobuf
             --ctx.state.recursionDepth;
         }
 
+        internal static void ReadRawMessage<T>(ref ParseContext ctx, ref T message, FieldCodec<T>.InputMerger merger) where T : IMessage
+        {
+            if (merger != null)
+            {
+                merger(ctx: ref ctx, value: ref message);
+                return;
+            }
+
+            // Older struct parsers only expose the interface path. Keep their box alive
+            // until the parse finishes so the caller receives the updated value.
+            IMessage target = message;
+            ReadRawMessage(ctx: ref ctx, message: target);
+            message = (T) target;
+        }
+
         public static void ReadRawMessage(ref ParseContext ctx, IMessage message)
         {
             if (message is IBufferMessage bufferMessage)

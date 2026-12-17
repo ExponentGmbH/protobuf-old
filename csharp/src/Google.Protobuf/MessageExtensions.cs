@@ -33,11 +33,9 @@ namespace Google.Protobuf
 
         // <summary>Deserializes protobuf.</summary>
         /// <param name="data">The data to merge, which must be protobuf-encoded binary data.</param>
-        // Held as IMessage: passing a struct T to these extensions would box a copy each time, and the data would land there.
         public static T Deserialize<T>(byte[] data) where T: IMessage, new() {
-            IMessage value = new T();
-            value.MergeFrom(data: data, discardUnknownFields: false, registry: null);
-            return (T) value;
+            T value = new T();
+            return value.MergeFrom(data: data, discardUnknownFields: false, registry: null, merger: MessageParser.GetStructMerger(ref value));
         }
 
         /// <summary>
@@ -56,9 +54,8 @@ namespace Google.Protobuf
         /// <param name="offset">The offset of the slice to merge.</param>
         /// <param name="length">The length of the slice to merge.</param>
         public static T Deserialize<T>(byte[] data, int offset, int length) where T: IMessage, new() {
-            IMessage value = new T();
-            value.MergeFrom(data: data, offset: offset, length: length, discardUnknownFields: false, registry: null);
-            return (T) value;
+            T value = new T();
+            return value.MergeFrom(data: data, offset: offset, length: length, discardUnknownFields: false, registry: null, merger: MessageParser.GetStructMerger(ref value));
         }
 
         /// <summary>
@@ -73,9 +70,8 @@ namespace Google.Protobuf
         // <summary>Deserializes protobuf.</summary>
         /// <param name="data">The data to merge, which must be protobuf-encoded binary data.</param>
         public static T Deserialize<T>(ByteString data) where T: IMessage, new() {
-            IMessage value = new T();
-            value.MergeFrom(data: data, discardUnknownFields: false, registry: null);
-            return (T) value;
+            T value = new T();
+            return value.MergeFrom(data: data, discardUnknownFields: false, registry: null, merger: MessageParser.GetStructMerger(ref value));
         }
 
         /// <summary>
@@ -91,9 +87,8 @@ namespace Google.Protobuf
         /// <summary>Deserializes protobuf.</summary>
         /// <param name="data">The data to merge, which must be protobuf-encoded binary data.</param>
         public static T Deserialize<T>(Stream data) where T: IMessage, new() {
-            IMessage value = new T();
-            value.MergeFrom(input: data, discardUnknownFields: false, registry: null);
-            return (T) value;
+            T value = new T();
+            return value.MergeFrom(input: data, discardUnknownFields: false, registry: null, merger: MessageParser.GetStructMerger(ref value));
         }
 
         /// <summary>
@@ -109,9 +104,8 @@ namespace Google.Protobuf
         /// <summary>Deserializes protobuf.</summary>
         /// <param name="span">Span containing the data to merge, which must be protobuf-encoded binary data.</param>
         public static T Deserialize<T>(ReadOnlySpan<byte> span) where T: IMessage, new() {
-            IMessage value = new T();
-            value.MergeFrom(data: span, discardUnknownFields: false, registry: null);
-            return (T) value;
+            T value = new T();
+            return value.MergeFrom(data: span, discardUnknownFields: false, registry: null, merger: MessageParser.GetStructMerger(ref value));
         }
 
 
@@ -146,9 +140,8 @@ namespace Google.Protobuf
         /// </remarks>
         /// <param name="input">Stream containing the data to merge, which must be protobuf-encoded binary data.</param>
         public static T DeserializeDelimited<T>(Stream input) where T: IMessage, new() {
-            IMessage value = new T();
-            value.MergeDelimitedFrom(input: input, discardUnknownFields: false, registry: null);
-            return (T) value;
+            T value = new T();
+            return value.MergeDelimitedFrom(input: input, discardUnknownFields: false, registry: null, merger: MessageParser.GetStructMerger(ref value));
         }
 
         /// <summary>
@@ -315,84 +308,101 @@ namespace Google.Protobuf
                 });
         }
 
-        // Implementations allowing unknown fields to be discarded.
-        internal static void MergeFrom(this IMessage message, byte[] data, bool discardUnknownFields, ExtensionRegistry registry)
+        // Keep T through the merge so a generated struct is never passed as IMessage.
+        internal static T MergeFrom<T>(this T message, byte[] data, bool discardUnknownFields, ExtensionRegistry registry,
+            FieldCodec<T>.InputMerger merger = null) where T : IMessage
         {
-            ProtoPreconditions.CheckNotNull(message, nameof(message));
             ProtoPreconditions.CheckNotNull(data, nameof(data));
-            CodedInputStream input = new CodedInputStream(data)
+            return message.MergeFrom(data: data, offset: 0, length: data.Length, discardUnknownFields: discardUnknownFields,
+                registry: registry, merger: merger);
+        }
+
+        [SecuritySafeCritical]
+        internal static T MergeFrom<T>(this T message, byte[] data, int offset, int length, bool discardUnknownFields,
+            ExtensionRegistry registry, FieldCodec<T>.InputMerger merger = null) where T : IMessage
+        {
+            ProtoPreconditions.CheckNotNullUnconstrained(message, nameof(message));
+            ProtoPreconditions.CheckNotNull(data, nameof(data));
+            if (merger != null)
+            {
+                return message.MergeFrom(data: data.AsSpan(start: offset, length: length), discardUnknownFields: discardUnknownFields,
+                    registry: registry, merger: merger);
+            }
+            using var input = new CodedInputStream(buffer: data, offset: offset, length: length)
             {
                 DiscardUnknownFields = discardUnknownFields,
                 ExtensionRegistry = registry
             };
-            input.ReadRawMessage(message: message);
+            input.ReadRawMessage(message: ref message, merger: null);
             input.CheckReadEndOfStreamTag();
+            return message;
         }
 
-        internal static void MergeFrom(this IMessage message, byte[] data, int offset, int length, bool discardUnknownFields, ExtensionRegistry registry)
+        [SecuritySafeCritical]
+        internal static T MergeFrom<T>(this T message, ByteString data, bool discardUnknownFields, ExtensionRegistry registry,
+            FieldCodec<T>.InputMerger merger = null) where T : IMessage
         {
-            ProtoPreconditions.CheckNotNull(message, nameof(message));
+            ProtoPreconditions.CheckNotNullUnconstrained(message, nameof(message));
             ProtoPreconditions.CheckNotNull(data, nameof(data));
-            CodedInputStream input = new CodedInputStream(data, offset, length)
+            if (merger != null)
             {
-                DiscardUnknownFields = discardUnknownFields,
-                ExtensionRegistry = registry
-            };
-            input.ReadRawMessage(message: message);
-            input.CheckReadEndOfStreamTag();
-        }
-
-        internal static void MergeFrom(this IMessage message, ByteString data, bool discardUnknownFields, ExtensionRegistry registry)
-        {
-            ProtoPreconditions.CheckNotNull(message, nameof(message));
-            ProtoPreconditions.CheckNotNull(data, nameof(data));
-            CodedInputStream input = data.CreateCodedInput();
+                return message.MergeFrom(data: data.Span, discardUnknownFields: discardUnknownFields, registry: registry, merger: merger);
+            }
+            using var input = data.CreateCodedInput();
             input.DiscardUnknownFields = discardUnknownFields;
             input.ExtensionRegistry = registry;
-            input.ReadRawMessage(message: message);
+            input.ReadRawMessage(message: ref message, merger: null);
             input.CheckReadEndOfStreamTag();
+            return message;
         }
 
-        internal static void MergeFrom(this IMessage message, Stream input, bool discardUnknownFields, ExtensionRegistry registry)
+        internal static T MergeFrom<T>(this T message, Stream input, bool discardUnknownFields, ExtensionRegistry registry,
+            FieldCodec<T>.InputMerger merger = null) where T : IMessage
         {
-            ProtoPreconditions.CheckNotNull(message, nameof(message));
+            ProtoPreconditions.CheckNotNullUnconstrained(message, nameof(message));
             ProtoPreconditions.CheckNotNull(input, nameof(input));
-            CodedInputStream codedInput = new CodedInputStream(input)
+            using var codedInput = new CodedInputStream(input: input, leaveOpen: true)
             {
                 DiscardUnknownFields = discardUnknownFields,
                 ExtensionRegistry = registry
             };
-            codedInput.ReadRawMessage(message: message);
+            codedInput.ReadRawMessage(message: ref message, merger: merger);
             codedInput.CheckReadEndOfStreamTag();
+            return message;
         }
 
         [SecuritySafeCritical]
-        internal static void MergeFrom(this IMessage message, ReadOnlySequence<byte> data, bool discardUnknownFields, ExtensionRegistry registry)
+        internal static T MergeFrom<T>(this T message, ReadOnlySequence<byte> data, bool discardUnknownFields, ExtensionRegistry registry,
+            FieldCodec<T>.InputMerger merger = null) where T : IMessage
         {
             ParseContext.Initialize(data, out ParseContext ctx);
             ctx.DiscardUnknownFields = discardUnknownFields;
             ctx.ExtensionRegistry = registry;
-            ParsingPrimitivesMessages.ReadRawMessage(ref ctx, message);
+            ParsingPrimitivesMessages.ReadRawMessage(ctx: ref ctx, message: ref message, merger: merger);
             ParsingPrimitivesMessages.CheckReadEndOfStreamTag(ref ctx.state);
+            return message;
         }
 
         [SecuritySafeCritical]
-        internal static void MergeFrom(this IMessage message, ReadOnlySpan<byte> data, bool discardUnknownFields, ExtensionRegistry registry)
+        internal static T MergeFrom<T>(this T message, ReadOnlySpan<byte> data, bool discardUnknownFields, ExtensionRegistry registry,
+            FieldCodec<T>.InputMerger merger = null) where T : IMessage
         {
             ParseContext.Initialize(data, out ParseContext ctx);
             ctx.DiscardUnknownFields = discardUnknownFields;
             ctx.ExtensionRegistry = registry;
-            ParsingPrimitivesMessages.ReadRawMessage(ref ctx, message);
+            ParsingPrimitivesMessages.ReadRawMessage(ctx: ref ctx, message: ref message, merger: merger);
             ParsingPrimitivesMessages.CheckReadEndOfStreamTag(ref ctx.state);
+            return message;
         }
 
-        internal static void MergeDelimitedFrom(this IMessage message, Stream input, bool discardUnknownFields, ExtensionRegistry registry)
+        internal static T MergeDelimitedFrom<T>(this T message, Stream input, bool discardUnknownFields, ExtensionRegistry registry,
+            FieldCodec<T>.InputMerger merger = null) where T : IMessage
         {
-            ProtoPreconditions.CheckNotNull(message, nameof(message));
+            ProtoPreconditions.CheckNotNullUnconstrained(message, nameof(message));
             ProtoPreconditions.CheckNotNull(input, nameof(input));
             int size = (int) CodedInputStream.ReadRawVarint32(input);
-            Stream limitedStream = new LimitedInputStream(input, size);
-            MergeFrom(message, limitedStream, discardUnknownFields, registry);
+            using var limitedStream = new LimitedInputStream(proxied: input, size: size);
+            return message.MergeFrom(input: limitedStream, discardUnknownFields: discardUnknownFields, registry: registry, merger: merger);
         }
     }
 }
