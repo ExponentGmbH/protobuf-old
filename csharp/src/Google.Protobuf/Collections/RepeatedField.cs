@@ -198,11 +198,7 @@ namespace Google.Protobuf.Collections
         )
             where TCollection : IReadOnlyList<T>
         {
-            if (array is RepeatedField<T> value)
-            {
-                return value.CalculateSize(codec);
-            }
-            return RepeatedFieldCalculateSize(codec, array.Count(), array);
+            return RepeatedFieldCalculateSize(codec, array.Count, array);
         }
 
         /// <summary>
