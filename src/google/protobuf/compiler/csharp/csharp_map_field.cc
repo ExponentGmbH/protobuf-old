@@ -93,11 +93,18 @@ void MapFieldGenerator::GenerateParsingCode(io::Printer* printer) {
 }
 
 void MapFieldGenerator::GenerateParsingCode(io::Printer* printer, bool use_parse_context) {
+  // A struct copy may still reference the parsed map. Detach it on the first incoming entry only.
+  printer->Print(variables_,
+    "if ($name$_shared != null) { $name$_pb = new pbc::MapField<$key_type_name$, $value_type_name$>($name$_shared); $name$_shared = null; }\n");
   printer->Print(
     variables_,
     use_parse_context
     ? "$name$_ForMutation.AddEntriesFrom(ref input, _map_$name$_codec);\n"
     : "$name$_ForMutation.AddEntriesFrom(input, _map_$name$_codec);\n");
+}
+
+void MapFieldGenerator::GenerateParseLoopPrologue(io::Printer* printer) {
+  printer->Print(variables_, "var $name$_shared = $name$_pb;\n");
 }
 
 void MapFieldGenerator::GenerateSerializationCode(io::Printer* printer) {
@@ -108,8 +115,8 @@ void MapFieldGenerator::GenerateSerializationCode(io::Printer* printer, bool use
   printer->Print(
     variables_,
     use_write_context
-    ? "$name$_ForSerialization.WriteTo(ref output, _map_$name$_codec);\n"
-    : "$name$_ForSerialization.WriteTo(output, _map_$name$_codec);\n");
+    ? "if ($property_name$.Count != 0) { $name$_ForSerialization.WriteTo(ref output, _map_$name$_codec); }\n"
+    : "if ($property_name$.Count != 0) { $name$_ForSerialization.WriteTo(output, _map_$name$_codec); }\n");
 }
 
 void MapFieldGenerator::GenerateSerializedSizeCode(io::Printer* printer) {
