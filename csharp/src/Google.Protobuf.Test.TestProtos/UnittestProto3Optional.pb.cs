@@ -926,6 +926,12 @@ namespace ProtobufUnittest {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasOptionalInt32) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(OptionalInt32);
@@ -976,10 +982,10 @@ namespace ProtobufUnittest {
         size += 2 + pb::CodedOutputStream.ComputeStringSize(OptionalCord);
       }
       if (optionalNestedMessage_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalNestedMessage);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalNestedMessage, context);
       }
       if (lazyNestedMessage_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(LazyNestedMessage);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(LazyNestedMessage, context);
       }
       if (HasOptionalNestedEnum) {
         size += 2 + pb::CodedOutputStream.ComputeEnumSize((int) OptionalNestedEnum);
@@ -991,7 +997,7 @@ namespace ProtobufUnittest {
         size += 2 + pb::CodedOutputStream.ComputeInt64Size(SingularInt64);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -1458,12 +1464,18 @@ namespace ProtobufUnittest {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public int CalculateSize() {
+          return CalculateSize(default(pb::SizeContext));
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize(pb::SizeContext context) {
           int size = 0;
           if (HasBb) {
             size += 1 + pb::CodedOutputStream.ComputeInt32Size(Bb);
           }
           if (_unknownFields != null) {
-            size += _unknownFields.CalculateSize();
+            size += _unknownFields.CalculateSize(context);
           }
           return size;
         }
@@ -1684,15 +1696,21 @@ namespace ProtobufUnittest {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (nestedMessage_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(NestedMessage);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(NestedMessage, context);
       }
       if (optionalNestedMessage_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(OptionalNestedMessage);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(OptionalNestedMessage, context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -1917,12 +1935,18 @@ namespace ProtobufUnittest {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public int CalculateSize() {
+          return CalculateSize(default(pb::SizeContext));
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize(pb::SizeContext context) {
           int size = 0;
           if (S.Length != 0) {
             size += 1 + pb::CodedOutputStream.ComputeStringSize(S);
           }
           if (_unknownFields != null) {
-            size += _unknownFields.CalculateSize();
+            size += _unknownFields.CalculateSize(context);
           }
           return size;
         }
@@ -2097,9 +2121,15 @@ namespace ProtobufUnittest {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }

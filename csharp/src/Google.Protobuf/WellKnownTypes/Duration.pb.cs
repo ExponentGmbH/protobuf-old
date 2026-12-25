@@ -262,6 +262,12 @@ namespace Google.Protobuf.WellKnownTypes {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (Seconds != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(Seconds);
@@ -270,7 +276,7 @@ namespace Google.Protobuf.WellKnownTypes {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Nanos);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }

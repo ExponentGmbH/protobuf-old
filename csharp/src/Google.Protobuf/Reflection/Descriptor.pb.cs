@@ -454,10 +454,16 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
-      size += file_.CalculateSize(_repeated_file_codec);
+      size += file_.CalculateSize(_repeated_file_codec, context);
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -971,6 +977,12 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasName) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
@@ -981,15 +993,15 @@ namespace Google.Protobuf.Reflection {
       size += dependency_.CalculateSize(_repeated_dependency_codec);
       size += publicDependency_.CalculateSize(_repeated_publicDependency_codec);
       size += weakDependency_.CalculateSize(_repeated_weakDependency_codec);
-      size += messageType_.CalculateSize(_repeated_messageType_codec);
-      size += enumType_.CalculateSize(_repeated_enumType_codec);
-      size += service_.CalculateSize(_repeated_service_codec);
-      size += extension_.CalculateSize(_repeated_extension_codec);
+      size += messageType_.CalculateSize(_repeated_messageType_codec, context);
+      size += enumType_.CalculateSize(_repeated_enumType_codec, context);
+      size += service_.CalculateSize(_repeated_service_codec, context);
+      size += extension_.CalculateSize(_repeated_extension_codec, context);
       if (options_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options, context);
       }
       if (sourceCodeInfo_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(SourceCodeInfo);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(SourceCodeInfo, context);
       }
       if (HasSyntax) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Syntax);
@@ -998,7 +1010,7 @@ namespace Google.Protobuf.Reflection {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Edition);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -1503,23 +1515,29 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasName) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
       }
-      size += field_.CalculateSize(_repeated_field_codec);
-      size += extension_.CalculateSize(_repeated_extension_codec);
-      size += nestedType_.CalculateSize(_repeated_nestedType_codec);
-      size += enumType_.CalculateSize(_repeated_enumType_codec);
-      size += extensionRange_.CalculateSize(_repeated_extensionRange_codec);
-      size += oneofDecl_.CalculateSize(_repeated_oneofDecl_codec);
+      size += field_.CalculateSize(_repeated_field_codec, context);
+      size += extension_.CalculateSize(_repeated_extension_codec, context);
+      size += nestedType_.CalculateSize(_repeated_nestedType_codec, context);
+      size += enumType_.CalculateSize(_repeated_enumType_codec, context);
+      size += extensionRange_.CalculateSize(_repeated_extensionRange_codec, context);
+      size += oneofDecl_.CalculateSize(_repeated_oneofDecl_codec, context);
       if (options_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options, context);
       }
-      size += reservedRange_.CalculateSize(_repeated_reservedRange_codec);
+      size += reservedRange_.CalculateSize(_repeated_reservedRange_codec, context);
       size += reservedName_.CalculateSize(_repeated_reservedName_codec);
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -1891,6 +1909,12 @@ namespace Google.Protobuf.Reflection {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public int CalculateSize() {
+          return CalculateSize(default(pb::SizeContext));
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize(pb::SizeContext context) {
           int size = 0;
           if (HasStart) {
             size += 1 + pb::CodedOutputStream.ComputeInt32Size(Start);
@@ -1899,10 +1923,10 @@ namespace Google.Protobuf.Reflection {
             size += 1 + pb::CodedOutputStream.ComputeInt32Size(End);
           }
           if (options_ != null) {
-            size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options);
+            size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options, context);
           }
           if (_unknownFields != null) {
-            size += _unknownFields.CalculateSize();
+            size += _unknownFields.CalculateSize(context);
           }
           return size;
         }
@@ -2192,6 +2216,12 @@ namespace Google.Protobuf.Reflection {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public int CalculateSize() {
+          return CalculateSize(default(pb::SizeContext));
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize(pb::SizeContext context) {
           int size = 0;
           if (HasStart) {
             size += 1 + pb::CodedOutputStream.ComputeInt32Size(Start);
@@ -2200,7 +2230,7 @@ namespace Google.Protobuf.Reflection {
             size += 1 + pb::CodedOutputStream.ComputeInt32Size(End);
           }
           if (_unknownFields != null) {
-            size += _unknownFields.CalculateSize();
+            size += _unknownFields.CalculateSize(context);
           }
           return size;
         }
@@ -2512,20 +2542,26 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
-      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec);
-      size += declaration_.CalculateSize(_repeated_declaration_codec);
+      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec, context);
+      size += declaration_.CalculateSize(_repeated_declaration_codec, context);
       if (features_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(Features);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(Features, context);
       }
       if (HasVerification) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Verification);
       }
       if (_extensions != null) {
-        size += _extensions.CalculateSize();
+        size += _extensions.CalculateSize(context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -2985,6 +3021,12 @@ namespace Google.Protobuf.Reflection {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public int CalculateSize() {
+          return CalculateSize(default(pb::SizeContext));
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize(pb::SizeContext context) {
           int size = 0;
           if (HasNumber) {
             size += 1 + pb::CodedOutputStream.ComputeInt32Size(Number);
@@ -3002,7 +3044,7 @@ namespace Google.Protobuf.Reflection {
             size += 1 + 1;
           }
           if (_unknownFields != null) {
-            size += _unknownFields.CalculateSize();
+            size += _unknownFields.CalculateSize(context);
           }
           return size;
         }
@@ -3678,6 +3720,12 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasName) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
@@ -3707,13 +3755,13 @@ namespace Google.Protobuf.Reflection {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(JsonName);
       }
       if (options_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options, context);
       }
       if (HasProto3Optional) {
         size += 2 + 1;
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -4139,15 +4187,21 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasName) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
       }
       if (options_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options, context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -4457,18 +4511,24 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasName) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
       }
-      size += value_.CalculateSize(_repeated_value_codec);
+      size += value_.CalculateSize(_repeated_value_codec, context);
       if (options_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options, context);
       }
-      size += reservedRange_.CalculateSize(_repeated_reservedRange_codec);
+      size += reservedRange_.CalculateSize(_repeated_reservedRange_codec, context);
       size += reservedName_.CalculateSize(_repeated_reservedName_codec);
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -4780,6 +4840,12 @@ namespace Google.Protobuf.Reflection {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public int CalculateSize() {
+          return CalculateSize(default(pb::SizeContext));
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize(pb::SizeContext context) {
           int size = 0;
           if (HasStart) {
             size += 1 + pb::CodedOutputStream.ComputeInt32Size(Start);
@@ -4788,7 +4854,7 @@ namespace Google.Protobuf.Reflection {
             size += 1 + pb::CodedOutputStream.ComputeInt32Size(End);
           }
           if (_unknownFields != null) {
-            size += _unknownFields.CalculateSize();
+            size += _unknownFields.CalculateSize(context);
           }
           return size;
         }
@@ -5077,6 +5143,12 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasName) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
@@ -5085,10 +5157,10 @@ namespace Google.Protobuf.Reflection {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Number);
       }
       if (options_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options, context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -5368,16 +5440,22 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasName) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
       }
-      size += method_.CalculateSize(_repeated_method_codec);
+      size += method_.CalculateSize(_repeated_method_codec, context);
       if (options_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options, context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -5801,6 +5879,12 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasName) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
@@ -5812,7 +5896,7 @@ namespace Google.Protobuf.Reflection {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(OutputType);
       }
       if (options_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Options, context);
       }
       if (HasClientStreaming) {
         size += 1 + 1;
@@ -5821,7 +5905,7 @@ namespace Google.Protobuf.Reflection {
         size += 1 + 1;
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -6930,6 +7014,12 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasJavaPackage) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(JavaPackage);
@@ -6989,14 +7079,14 @@ namespace Google.Protobuf.Reflection {
         size += 2 + pb::CodedOutputStream.ComputeStringSize(RubyPackage);
       }
       if (features_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(Features);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(Features, context);
       }
-      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec);
+      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec, context);
       if (_extensions != null) {
-        size += _extensions.CalculateSize();
+        size += _extensions.CalculateSize(context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -7767,6 +7857,12 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasMessageSetWireFormat) {
         size += 1 + 1;
@@ -7784,14 +7880,14 @@ namespace Google.Protobuf.Reflection {
         size += 1 + 1;
       }
       if (features_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Features);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Features, context);
       }
-      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec);
+      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec, context);
       if (_extensions != null) {
-        size += _extensions.CalculateSize();
+        size += _extensions.CalculateSize(context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -8593,6 +8689,12 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasCtype) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Ctype);
@@ -8622,19 +8724,19 @@ namespace Google.Protobuf.Reflection {
         size += 2 + pb::CodedOutputStream.ComputeEnumSize((int) Retention);
       }
       size += targets_.CalculateSize(_repeated_targets_codec);
-      size += editionDefaults_.CalculateSize(_repeated_editionDefaults_codec);
+      size += editionDefaults_.CalculateSize(_repeated_editionDefaults_codec, context);
       if (features_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(Features);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(Features, context);
       }
       if (featureSupport_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(FeatureSupport);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(FeatureSupport, context);
       }
-      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec);
+      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec, context);
       if (_extensions != null) {
-        size += _extensions.CalculateSize();
+        size += _extensions.CalculateSize(context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -9133,6 +9235,12 @@ namespace Google.Protobuf.Reflection {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public int CalculateSize() {
+          return CalculateSize(default(pb::SizeContext));
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize(pb::SizeContext context) {
           int size = 0;
           if (HasEdition) {
             size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Edition);
@@ -9141,7 +9249,7 @@ namespace Google.Protobuf.Reflection {
             size += 1 + pb::CodedOutputStream.ComputeStringSize(Value);
           }
           if (_unknownFields != null) {
-            size += _unknownFields.CalculateSize();
+            size += _unknownFields.CalculateSize(context);
           }
           return size;
         }
@@ -9496,6 +9604,12 @@ namespace Google.Protobuf.Reflection {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public int CalculateSize() {
+          return CalculateSize(default(pb::SizeContext));
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize(pb::SizeContext context) {
           int size = 0;
           if (HasEditionIntroduced) {
             size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) EditionIntroduced);
@@ -9510,7 +9624,7 @@ namespace Google.Protobuf.Reflection {
             size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) EditionRemoved);
           }
           if (_unknownFields != null) {
-            size += _unknownFields.CalculateSize();
+            size += _unknownFields.CalculateSize(context);
           }
           return size;
         }
@@ -9778,16 +9892,22 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (features_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Features);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Features, context);
       }
-      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec);
+      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec, context);
       if (_extensions != null) {
-        size += _extensions.CalculateSize();
+        size += _extensions.CalculateSize(context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -10199,6 +10319,12 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasAllowAlias) {
         size += 1 + 1;
@@ -10210,14 +10336,14 @@ namespace Google.Protobuf.Reflection {
         size += 1 + 1;
       }
       if (features_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Features);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Features, context);
       }
-      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec);
+      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec, context);
       if (_extensions != null) {
-        size += _extensions.CalculateSize();
+        size += _extensions.CalculateSize(context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -10640,25 +10766,31 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasDeprecated) {
         size += 1 + 1;
       }
       if (features_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Features);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Features, context);
       }
       if (HasDebugRedact) {
         size += 1 + 1;
       }
       if (featureSupport_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(FeatureSupport);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(FeatureSupport, context);
       }
-      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec);
+      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec, context);
       if (_extensions != null) {
-        size += _extensions.CalculateSize();
+        size += _extensions.CalculateSize(context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -11021,19 +11153,25 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (features_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(Features);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(Features, context);
       }
       if (HasDeprecated) {
         size += 2 + 1;
       }
-      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec);
+      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec, context);
       if (_extensions != null) {
-        size += _extensions.CalculateSize();
+        size += _extensions.CalculateSize(context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -11403,6 +11541,12 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasDeprecated) {
         size += 2 + 1;
@@ -11411,14 +11555,14 @@ namespace Google.Protobuf.Reflection {
         size += 2 + pb::CodedOutputStream.ComputeEnumSize((int) IdempotencyLevel);
       }
       if (features_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(Features);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(Features, context);
       }
-      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec);
+      size += uninterpretedOption_.CalculateSize(_repeated_uninterpretedOption_codec, context);
       if (_extensions != null) {
-        size += _extensions.CalculateSize();
+        size += _extensions.CalculateSize(context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -11935,8 +12079,14 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
-      size += name_.CalculateSize(_repeated_name_codec);
+      size += name_.CalculateSize(_repeated_name_codec, context);
       if (HasIdentifierValue) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(IdentifierValue);
       }
@@ -11956,7 +12106,7 @@ namespace Google.Protobuf.Reflection {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(AggregateValue);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -12277,6 +12427,12 @@ namespace Google.Protobuf.Reflection {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public int CalculateSize() {
+          return CalculateSize(default(pb::SizeContext));
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize(pb::SizeContext context) {
           int size = 0;
           if (HasNamePart_) {
             size += 1 + pb::CodedOutputStream.ComputeStringSize(NamePart_);
@@ -12285,7 +12441,7 @@ namespace Google.Protobuf.Reflection {
             size += 1 + 1;
           }
           if (_unknownFields != null) {
-            size += _unknownFields.CalculateSize();
+            size += _unknownFields.CalculateSize(context);
           }
           return size;
         }
@@ -12724,6 +12880,12 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasFieldPresence) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) FieldPresence);
@@ -12744,10 +12906,10 @@ namespace Google.Protobuf.Reflection {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) JsonFormat);
       }
       if (_extensions != null) {
-        size += _extensions.CalculateSize();
+        size += _extensions.CalculateSize(context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -13152,8 +13314,14 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
-      size += defaults_.CalculateSize(_repeated_defaults_codec);
+      size += defaults_.CalculateSize(_repeated_defaults_codec, context);
       if (HasMinimumEdition) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) MinimumEdition);
       }
@@ -13161,7 +13329,7 @@ namespace Google.Protobuf.Reflection {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) MaximumEdition);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -13452,18 +13620,24 @@ namespace Google.Protobuf.Reflection {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public int CalculateSize() {
+          return CalculateSize(default(pb::SizeContext));
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize(pb::SizeContext context) {
           int size = 0;
           if (HasEdition) {
             size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Edition);
           }
           if (overridableFeatures_ != null) {
-            size += 1 + pb::CodedOutputStream.ComputeMessageSize(OverridableFeatures);
+            size += 1 + pb::CodedOutputStream.ComputeMessageSize(OverridableFeatures, context);
           }
           if (fixedFeatures_ != null) {
-            size += 1 + pb::CodedOutputStream.ComputeMessageSize(FixedFeatures);
+            size += 1 + pb::CodedOutputStream.ComputeMessageSize(FixedFeatures, context);
           }
           if (_unknownFields != null) {
-            size += _unknownFields.CalculateSize();
+            size += _unknownFields.CalculateSize(context);
           }
           return size;
         }
@@ -13743,10 +13917,16 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
-      size += location_.CalculateSize(_repeated_location_codec);
+      size += location_.CalculateSize(_repeated_location_codec, context);
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -14120,6 +14300,12 @@ namespace Google.Protobuf.Reflection {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public int CalculateSize() {
+          return CalculateSize(default(pb::SizeContext));
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize(pb::SizeContext context) {
           int size = 0;
           size += path_.CalculateSize(_repeated_path_codec);
           size += span_.CalculateSize(_repeated_span_codec);
@@ -14131,7 +14317,7 @@ namespace Google.Protobuf.Reflection {
           }
           size += leadingDetachedComments_.CalculateSize(_repeated_leadingDetachedComments_codec);
           if (_unknownFields != null) {
-            size += _unknownFields.CalculateSize();
+            size += _unknownFields.CalculateSize(context);
           }
           return size;
         }
@@ -14373,10 +14559,16 @@ namespace Google.Protobuf.Reflection {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
-      size += annotation_.CalculateSize(_repeated_annotation_codec);
+      size += annotation_.CalculateSize(_repeated_annotation_codec, context);
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -14732,6 +14924,12 @@ namespace Google.Protobuf.Reflection {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public int CalculateSize() {
+          return CalculateSize(default(pb::SizeContext));
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize(pb::SizeContext context) {
           int size = 0;
           size += path_.CalculateSize(_repeated_path_codec);
           if (HasSourceFile) {
@@ -14747,7 +14945,7 @@ namespace Google.Protobuf.Reflection {
             size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Semantic);
           }
           if (_unknownFields != null) {
-            size += _unknownFields.CalculateSize();
+            size += _unknownFields.CalculateSize(context);
           }
           return size;
         }

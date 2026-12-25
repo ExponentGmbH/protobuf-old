@@ -174,12 +174,18 @@ namespace Google.Protobuf.WellKnownTypes {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (FileName.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(FileName);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }

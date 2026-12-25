@@ -24,7 +24,9 @@ namespace Google.Protobuf
     {
         private int? totalLength;
         private ReadOnlySequence<byte>.Enumerator readOnlySequenceEnumerator;
-        private CodedInputStream codedInputStream;
+        // Array inputs need a coded reader only when the parse reaches a legacy message.
+        // Spans and sequences have no such fallback.
+        private object inputSource;
 
         /// <summary>
         /// Initialize an instance with a coded input stream.
@@ -36,7 +38,14 @@ namespace Google.Protobuf
         {
             instance.totalLength = codedInputStream.InternalInputStream == null ? (int?)codedInputStream.InternalBuffer.Length : null;
             instance.readOnlySequenceEnumerator = default;
-            instance.codedInputStream = codedInputStream;
+            instance.inputSource = codedInputStream;
+        }
+
+        internal static void Initialize(byte[] buffer, out SegmentedBufferHelper instance)
+        {
+            instance.totalLength = buffer.Length;
+            instance.readOnlySequenceEnumerator = default;
+            instance.inputSource = buffer;
         }
 
         /// <summary>
@@ -47,7 +56,7 @@ namespace Google.Protobuf
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Initialize(ReadOnlySequence<byte> sequence, out SegmentedBufferHelper instance, out ReadOnlySpan<byte> firstSpan)
         {
-            instance.codedInputStream = null;
+            instance.inputSource = null;
             if (sequence.IsSingleSegment)
             {
                 firstSpan = sequence.First.Span;
@@ -67,9 +76,10 @@ namespace Google.Protobuf
         
         public bool RefillBuffer(ref ReadOnlySpan<byte> buffer, ref ParserInternalState state, bool mustSucceed)
         {
-            if (codedInputStream != null)
+            if (inputSource is CodedInputStream codedInputStream)
             {
-                return RefillFromCodedInputStream(ref buffer, ref state, mustSucceed);
+                return RefillFromCodedInputStream(codedInputStream: codedInputStream, buffer: ref buffer,
+                    state: ref state, mustSucceed: mustSucceed);
             }
             else
             {
@@ -79,7 +89,20 @@ namespace Google.Protobuf
 
         public int? TotalLength => totalLength;
 
-        public CodedInputStream CodedInputStream => codedInputStream;
+        internal bool SupportsLegacyMessages => inputSource != null;
+
+        public CodedInputStream CodedInputStream
+        {
+            get
+            {
+                if (inputSource is byte[] buffer)
+                {
+                    // The parser copies its current offsets, limits and options into this reader.
+                    inputSource = new CodedInputStream(buffer);
+                }
+                return inputSource as CodedInputStream;
+            }
+        }
 
         /// <summary>
         /// Sets currentLimit to (current position) + byteLimit. This is called
@@ -195,7 +218,8 @@ namespace Google.Protobuf
             }
         }
 
-        private bool RefillFromCodedInputStream(ref ReadOnlySpan<byte> buffer, ref ParserInternalState state, bool mustSucceed)
+        private static bool RefillFromCodedInputStream(CodedInputStream codedInputStream, ref ReadOnlySpan<byte> buffer,
+            ref ParserInternalState state, bool mustSucceed)
         {
             CheckCurrentBufferIsEmpty(ref state);
 

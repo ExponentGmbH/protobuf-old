@@ -28,7 +28,10 @@ MessageFieldGenerator::MessageFieldGenerator(const FieldDescriptor* descriptor,
                                              const Options *options)
     : FieldGeneratorBase(descriptor, presenceIndex, options) {
   std::string overwritten_member = variables_["name"] + "_";
-  if (!EmbedBarePublicField(*descriptor) && !EmbedReadOnlyRefField(*descriptor_)) {
+  variables_["read_method"] = descriptor_->type() == FieldDescriptor::TYPE_MESSAGE
+                                  ? "ReadMessage" : "ReadGroup";
+  if (!descriptor_->real_containing_oneof() && !EmbedBarePublicField(*descriptor) &&
+      !EmbedReadOnlyRefField(*descriptor_)) {
     variables_["writing_member"] = overwritten_member;
   }
 }
@@ -144,6 +147,19 @@ void MessageFieldGenerator::GenerateMergingCode(io::Printer* printer) {
 }
 
 void MessageFieldGenerator::GenerateParsingCode(io::Printer* printer) {
+  if (MessageFieldIsValueType(*descriptor_)) {
+    if (!IsNullable(descriptor_) && !descriptor_->real_containing_oneof()) {
+      printer->Print(variables_, "input.$read_method$(ref $writing_member$);\n");
+      return;
+    }
+    // Oneof and optional properties return a nullable copy. Write it back only
+    // after reading the whole message so an empty occurrence still sets presence.
+    printer->Print(variables_,
+        "var subBuilder = $property_name$.GetValueOrDefault();\n"
+        "input.$read_method$(ref subBuilder);\n"
+        "$writing_member$ = subBuilder;\n");
+    return;
+  }
   if (IsNullable(descriptor_)) {
     printer->Print(
       variables_,
@@ -151,21 +167,9 @@ void MessageFieldGenerator::GenerateParsingCode(io::Printer* printer) {
       "  $property_name_existing$ = new $type_name$();\n"
       "}\n");
   }
-  if (MessageFieldIsValueType(*descriptor_)) {
-    if (descriptor_->type() == FieldDescriptor::Type::TYPE_MESSAGE) {
-      printer->Print(variables_, "pb::IBufferMessage bufferMessage = $property_name_existing$; input.ReadMessage(bufferMessage);\n");
-    } else {
-      printer->Print(variables_, "pb::IBufferMessage bufferMessage = $property_name_existing$; input.ReadGroup(bufferMessage);\n");
-    }
-    printer->Print(variables_, "  $writing_member$ = ($type_at_rest$)bufferMessage;\n");
-  } else {
-    if (descriptor_->type() == FieldDescriptor::Type::TYPE_MESSAGE) {
-      printer->Print(variables_, "input.ReadMessage($property_name_existing$);\n");
-    } else {
-      printer->Print(variables_, "input.ReadGroup($property_name_existing$);\n");
-    }
-    printer->Print(variables_, "  $writing_member$ = $property_name_existing$;\n");
-  }
+  printer->Print(variables_,
+      "input.$read_method$($property_name_existing$);\n"
+      "  $writing_member$ = $property_name_existing$;\n");
 }
 
 void MessageFieldGenerator::GenerateSerializationCode(io::Printer* printer) {
@@ -192,13 +196,13 @@ void MessageFieldGenerator::GenerateSerializedSizeCode(io::Printer* printer) {
     printer->Print(
       variables_,
       "if ($has_property_check$) {\n"
-      "  size += $tag_size$ + pb::CodedOutputStream.ComputeMessageSize($property_name_existing$);\n"
+      "  size += $tag_size$ + pb::CodedOutputStream.ComputeMessageSize($property_name_existing$, context);\n"
       "}\n");
   } else {
     printer->Print(
       variables_,
       "if ($has_property_check$) {\n"
-      "  size += $tag_size$ + pb::CodedOutputStream.ComputeGroupSize($property_name_existing$);\n"
+      "  size += $tag_size$ + pb::CodedOutputStream.ComputeGroupSize($property_name_existing$, context);\n"
       "}\n");
     }
 }
@@ -294,88 +298,45 @@ MessageOneofFieldGenerator::~MessageOneofFieldGenerator() {
 }
 
 void MessageOneofFieldGenerator::GenerateMembers(io::Printer* printer) {
-  WritePropertyDocComment(printer, options(), descriptor_);
-  AddPublicMemberAttributes(printer);
-  printer->Print(
-      variables_,
-      "$access_level$ $type_name$? $property_name$ {\n"
-      "  get { return $property_name$_Internal; }\n");
-  if (FieldInsideReferenceContainer(*descriptor_)) {
-    printer->Print(
-        variables_,
-        "  init {\n");
-  } else {
-    printer->Print(
-        variables_,
-        "  set {\n");
-  }
-  printer->Print(
-    variables_,
-    "    $property_name$_Internal = value;\n"
-    "  }\n"
-    "}\n");
-
-  printer->Print(
-    variables_,
-    "private $type_name$? $property_name$_Internal {\n"
-    "  get { return $has_property_check_internal$ && $oneof_name$_ is $type_name$ value ? value : null; }\n"
-    "  set {\n"
-    "    $oneof_name$_ = value;\n"
-    "    $oneof_name$Case_ = value == null ? $oneof_property_name$OneofCase.None : $oneof_property_name$OneofCase.$oneof_case_name$;\n"
-    "  }\n"
-    "}\n");
-  if (SupportsPresenceApi(descriptor_)) {
-    printer->Print(
-      variables_,
-      "/// <summary>Gets whether the \"$descriptor_name$\" field is set</summary>\n");
-    AddPublicMemberAttributes(printer);
-    printer->Print(
-      variables_,
-      "$access_level$ bool Has$property_name$ {\n"
-      "  get { return $oneof_name$Case_ == $oneof_property_name$OneofCase.$oneof_case_name$; }\n"
-      "}\n");
-    printer->Print(
-      variables_,
-      "/// <summary> Clears the value of the oneof if it's currently set to \"$descriptor_name$\" </summary>\n");
-    AddPublicMemberAttributes(printer);
-    printer->Print(
-      variables_,
-      "private void Clear$property_name$() {\n"
-      "  if ($has_property_check$) {\n"
-      "    Clear$oneof_property_name$();\n"
-      "  }\n"
-      "}\n");
-  }
+  GenerateOneofCaseMembers(printer);
 }
 
 void MessageOneofFieldGenerator::GenerateMergingCode(io::Printer* printer) {
+  // Merging into the property's value would only reach a copy when the case is a struct. Records also merge into a
+  // copy, because the current value may be shared with other messages.
   printer->Print(variables_,
-    "if ($property_name$ == null) {\n"
-    "  $property_name$_Internal = new $type_name$();\n"
-    "} else { $property_name$_Internal = new $type_name$($property_name$); }\n"
-    "$property_name$?.MergeFrom(other.$property_name$);\n");
+    "if ($other_has_property_check$) {\n"
+    "  $type_name$ $property_name$Merged = $has_property_check$ ? new $type_name$($property_name_existing$) : new $type_name$();\n"
+    "  $property_name$Merged.MergeFrom($other_property_name_existing$);\n"
+    "  $property_name$_Internal = $property_name$Merged;\n"
+    "}\n");
 }
 
 void MessageOneofFieldGenerator::GenerateParsingCode(io::Printer* printer) {
-  // TODO: We may be able to do better than this
+  if (MessageFieldIsValueType(*descriptor_)) {
+    MessageFieldGenerator::GenerateParsingCode(printer);
+    return;
+  }
   printer->Print(
     variables_,
     "$type_name$ subBuilder = new $type_name$();\n"
     "if ($has_property_check$) {\n"
-    "  subBuilder.MergeFrom($property_name$);\n"
-    "}\n");
-  if (descriptor_->type() == FieldDescriptor::Type::TYPE_MESSAGE) {
-    printer->Print("input.ReadMessage(subBuilder);\n");
-  } else {
-    printer->Print("input.ReadGroup(subBuilder);\n");
-  }
-  printer->Print(variables_, "$property_name$_Internal = subBuilder;\n");
+    "  subBuilder.MergeFrom($property_name_existing$);\n"
+    "}\n"
+    "input.$read_method$(subBuilder);\n"
+    "$property_name$_Internal = subBuilder;\n");
 }
 
 void MessageOneofFieldGenerator::WriteToString(io::Printer* printer) {
   printer->Print(
     variables_,
-    "PrintField(\"$descriptor_name$\", $has_property_check$, $oneof_name$_, writer);\n");
+    "PrintField(\"$descriptor_name$\", $has_property_check$, $property_name$, writer);\n");
+}
+
+void MessageOneofFieldGenerator::WriteEquals(io::Printer* printer) {
+  printer->Print(
+    variables_,
+    "if (!scg::EqualityComparer<$type_at_rest$>.Default.Equals($property_name$, other.$property_name$)) return false;\n");
 }
 
 void MessageOneofFieldGenerator::GenerateCloningCode(io::Printer* printer) {
@@ -384,6 +345,7 @@ void MessageOneofFieldGenerator::GenerateCloningCode(io::Printer* printer) {
 }
 
 void MessageOneofFieldGenerator::GenerateStructConstructorCode(io::Printer *printer) {
+  printer->Print(variables_, "$name$_ = default;\n");
 }
 
 }  // namespace csharp

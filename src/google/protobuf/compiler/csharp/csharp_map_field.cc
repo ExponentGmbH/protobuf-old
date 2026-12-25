@@ -122,7 +122,7 @@ void MapFieldGenerator::GenerateSerializationCode(io::Printer* printer, bool use
 void MapFieldGenerator::GenerateSerializedSizeCode(io::Printer* printer) {
   printer->Print(
     variables_,
-    "size += pbc::MapField<$key_type_name$, $value_type_name$>.MapFieldCalculateSize(_map_$name$_codec, $property_name$);\n");
+    "size += pbc::MapField<$key_type_name$, $value_type_name$>.MapFieldCalculateSize(_map_$name$_codec, $property_name$, context);\n");
 }
 
 void MapFieldGenerator::WriteHash(io::Printer* printer) {

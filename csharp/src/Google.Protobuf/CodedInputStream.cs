@@ -421,6 +421,16 @@ namespace Google.Protobuf
         }
 
         /// <summary>
+        /// Reads an embedded message into a struct without boxing it.
+        /// </summary>
+        public void ReadMessage<T>(ref T message) where T : struct, IMessage
+        {
+            int oldLimit = ParsingPrimitivesMessages.BeginMessage(state: ref state, length: ReadLength());
+            MergeStruct(ref message);
+            ParsingPrimitivesMessages.EndMessage(state: ref state, oldLimit: oldLimit);
+        }
+
+        /// <summary>
         /// Reads an embedded group field from the stream.
         /// </summary>
         public void ReadGroup(IMessage builder)
@@ -434,6 +444,16 @@ namespace Google.Protobuf
             {
                 ctx.CopyStateTo(this);
             }
+        }
+
+        /// <summary>
+        /// Reads an embedded group into a struct without boxing it.
+        /// </summary>
+        public void ReadGroup<T>(ref T message) where T : struct, IMessage
+        {
+            uint expectedTag = ParsingPrimitivesMessages.BeginGroup(ref state);
+            MergeStruct(ref message);
+            ParsingPrimitivesMessages.EndGroup(state: ref state, expectedTag: expectedTag);
         }
 
         /// <summary>
@@ -640,17 +660,33 @@ namespace Google.Protobuf
         /// (parser will proceed until the end of the current limit)
         /// NOTE: this method needs to be public because it's invoked by the generated code - e.g. msg.MergeFrom(CodedInputStream input) method
         /// </summary>
-        public void ReadRawMessage(IMessage message)
+        public void ReadRawMessage(IMessage message) => ReadRawMessage(message: ref message, merger: null);
+
+        /// <summary>
+        /// Reads directly into a generated struct without boxing its current value.
+        /// </summary>
+        public void ReadRawMessage<T>(ref T message) where T : struct, IBufferMessage =>
+            ReadRawMessage(message: ref message, merger: MessageParser.StructMerger<T>());
+
+        internal void ReadRawMessage<T>(ref T message, FieldCodec<T>.InputMerger merger) where T : IMessage
         {
             ParseContext.Initialize(this, out ParseContext ctx);
             try
             {
-                ParsingPrimitivesMessages.ReadRawMessage(ref ctx, message);
+                ParsingPrimitivesMessages.ReadRawMessage(ctx: ref ctx, message: ref message, merger: merger);
             }
             finally
             {
                 ctx.CopyStateTo(this);
             }
+        }
+
+        private void MergeStruct<T>(ref T message) where T : struct, IMessage
+        {
+            // Compatibility-mode structs only expose this merge entry point.
+#pragma warning disable CS0618
+            message.MergeFrom(this);
+#pragma warning restore CS0618
         }
 #endregion
     }

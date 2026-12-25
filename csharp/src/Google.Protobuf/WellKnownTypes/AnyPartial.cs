@@ -52,7 +52,11 @@ namespace Google.Protobuf.WellKnownTypes
         public bool Is(MessageDescriptor descriptor)
         {
             ProtoPreconditions.CheckNotNull(descriptor, nameof(descriptor));
-            return GetTypeName(TypeUrl) == descriptor.FullName;
+            int lastSlash = TypeUrl.LastIndexOf('/');
+            string fullName = descriptor.FullName;
+            return lastSlash == -1 ? fullName == "" :
+                TypeUrl.Length - lastSlash - 1 == fullName.Length &&
+                TypeUrl.EndsWith(value: fullName, comparisonType: System.StringComparison.Ordinal);
         }
 
         /// <summary>
@@ -62,18 +66,27 @@ namespace Google.Protobuf.WellKnownTypes
         /// <typeparam name="T">The type of message to unpack the content into.</typeparam>
         /// <returns>The unpacked message.</returns>
         /// <exception cref="InvalidProtocolBufferException">The target message type doesn't match the type URL in this message</exception>
-        public T Unpack<T>() where T : IMessage, new()
+        public T Unpack<T>() where T : IMessage, new() => Unpack<T>(discardUnknownFields: false);
+
+        /// <summary>
+        /// Unpacks the content of this Any message into the target message type,
+        /// which must match the type URL within this Any message, optionally discarding unknown fields.
+        /// </summary>
+        /// <typeparam name="T">The type of message to unpack the content into.</typeparam>
+        /// <param name="discardUnknownFields">Whether to skip unknown fields instead of keeping them in the message, also in nested messages.</param>
+        /// <returns>The unpacked message.</returns>
+        /// <exception cref="InvalidProtocolBufferException">The target message type doesn't match the type URL in this message</exception>
+        public T Unpack<T>(bool discardUnknownFields) where T : IMessage, new()
         {
             // Note: this doesn't perform as well is it might. We could take a MessageParser<T> in an alternative overload,
             // which would be expected to perform slightly better... although the difference is likely to be negligible.
             T target = new T();
-            if (GetTypeName(TypeUrl) != target.Descriptor.FullName)
+            if (!Is(target.Descriptor))
             {
                 throw new InvalidProtocolBufferException(
                     $"Full type name for {target.Descriptor.Name} is {target.Descriptor.FullName}; Any message's type url is {TypeUrl}");
             }
-            target.MergeFrom(Value);
-            return target;
+            return target.MergeFrom(data: Value, discardUnknownFields: discardUnknownFields, merger: MessageParser.GetStructMerger(ref target));
         }
 
         /// <summary>
@@ -82,18 +95,27 @@ namespace Google.Protobuf.WellKnownTypes
         /// </summary>
         /// <typeparam name="T">The type of message to attempt to unpack the content into.</typeparam>
         /// <returns><c>true</c> if the message was successfully unpacked; <c>false</c> if the type name didn't match</returns>
-        public bool TryUnpack<T>(out T result) where T : IMessage, new()
+        public bool TryUnpack<T>(out T result) where T : IMessage, new() => TryUnpack(out result, discardUnknownFields: false);
+
+        /// <summary>
+        /// Attempts to unpack the content of this Any message into the target message type,
+        /// if it matches the type URL within this Any message, optionally discarding unknown fields.
+        /// </summary>
+        /// <typeparam name="T">The type of message to attempt to unpack the content into.</typeparam>
+        /// <param name="result">The unpacked message, or the default value if the type name didn't match.</param>
+        /// <param name="discardUnknownFields">Whether to skip unknown fields instead of keeping them in the message, also in nested messages.</param>
+        /// <returns><c>true</c> if the message was successfully unpacked; <c>false</c> if the type name didn't match</returns>
+        public bool TryUnpack<T>(out T result, bool discardUnknownFields) where T : IMessage, new()
         {
             // Note: deliberately avoid writing anything to result until the end, in case it's being
             // monitored by other threads. (That would be a bug in the calling code, but let's not make it worse.)
             T target = new T();
-            if (GetTypeName(TypeUrl) != target.Descriptor.FullName)
+            if (!Is(target.Descriptor))
             {
                 result = default; // Can't use null as there's no class constraint, but this always *will* be null in real usage.
                 return false;
             }
-            target.MergeFrom(Value);
-            result = target;
+            result = target.MergeFrom(data: Value, discardUnknownFields: discardUnknownFields, merger: MessageParser.GetStructMerger(ref target));
             return true;
         }
 
@@ -103,7 +125,16 @@ namespace Google.Protobuf.WellKnownTypes
         /// </summary>
         /// <param name="registry">The type registry to consult for messages.</param>
         /// <returns>The unpacked message, or <c>null</c> if no matching message was found.</returns>
-        public IMessage Unpack(TypeRegistry registry)
+        public IMessage Unpack(TypeRegistry registry) => Unpack(registry, discardUnknownFields: false);
+
+        /// <summary>
+        /// Attempts to unpack the content of this Any message into one of the message types
+        /// in the given type registry, based on the type URL, optionally discarding unknown fields.
+        /// </summary>
+        /// <param name="registry">The type registry to consult for messages.</param>
+        /// <param name="discardUnknownFields">Whether to skip unknown fields instead of keeping them in the message, also in nested messages.</param>
+        /// <returns>The unpacked message, or <c>null</c> if no matching message was found.</returns>
+        public IMessage Unpack(TypeRegistry registry, bool discardUnknownFields)
         {
             string typeName = GetTypeName(TypeUrl);
             MessageDescriptor descriptor = registry.Find(typeName);
@@ -113,7 +144,7 @@ namespace Google.Protobuf.WellKnownTypes
             }
 
             var message = descriptor.Parser.CreateTemplate();
-            message.MergeFrom(Value);
+            message.MergeFrom(data: Value, discardUnknownFields: discardUnknownFields, registry: null);
             return message;
         }
 

@@ -8,7 +8,6 @@
 #endregion
 
 using System;
-using System.Buffers;
 using System.Collections.Generic;
 using System.Security;
 using Google.Protobuf.Collections;
@@ -93,35 +92,16 @@ namespace Google.Protobuf
 
         public static void ReadMessage(ref ParseContext ctx, IMessage message)
         {
-            int length = ParsingPrimitives.ParseLength(ref ctx.buffer, ref ctx.state);
-            if (ctx.state.recursionDepth >= ctx.state.recursionLimit)
-            {
-                throw InvalidProtocolBufferException.RecursionLimitExceeded();
-            }
-            int oldLimit = SegmentedBufferHelper.PushLimit(ref ctx.state, length);
-            ++ctx.state.recursionDepth;
+            int oldLimit = BeginMessage(state: ref ctx.state, length: ctx.ReadLength());
 
             ReadRawMessage(ref ctx, message);
 
-            CheckReadEndOfStreamTag(ref ctx.state);
-            // Check that we've read exactly as much data as expected.
-            if (!SegmentedBufferHelper.IsReachedLimit(ref ctx.state))
-            {
-                throw InvalidProtocolBufferException.TruncatedMessage();
-            }
-            --ctx.state.recursionDepth;
-            SegmentedBufferHelper.PopLimit(ref ctx.state, oldLimit);
+            EndMessage(state: ref ctx.state, oldLimit: oldLimit);
         }
 
         public static KeyValuePair<TKey, TValue> ReadMapEntry<TKey, TValue>(ref ParseContext ctx, MapField<TKey, TValue>.Codec codec)
         {
-            int length = ParsingPrimitives.ParseLength(ref ctx.buffer, ref ctx.state);
-            if (ctx.state.recursionDepth >= ctx.state.recursionLimit)
-            {
-                throw InvalidProtocolBufferException.RecursionLimitExceeded();
-            }
-            int oldLimit = SegmentedBufferHelper.PushLimit(ref ctx.state, length);
-            ++ctx.state.recursionDepth;
+            int oldLimit = BeginMessage(state: ref ctx.state, length: ctx.ReadLength());
 
             TKey key = codec.KeyCodec.DefaultValue;
             TValue value = codec.ValueCodec.DefaultValue;
@@ -147,45 +127,63 @@ namespace Google.Protobuf
             // Read it as if we'd seen input with no data (i.e. create a "default" message).
             if (value == null)
             {
-                if (ctx.state.CodedInputStream != null)
+                ParseContext.Initialize(buffer: ZeroLengthMessageStreamData.AsSpan(), ctx: out ParseContext emptyValue);
+                if (ctx.state.segmentedBufferHelper.SupportsLegacyMessages)
                 {
-                    // the decoded message might not support parsing from ParseContext, so
-                    // we need to allow fallback to the legacy MergeFrom(CodedInputStream) parsing.
-                    value = codec.ValueCodec.Read(new CodedInputStream(ZeroLengthMessageStreamData));
+                    SegmentedBufferHelper.Initialize(buffer: ZeroLengthMessageStreamData,
+                        instance: out emptyValue.state.segmentedBufferHelper);
                 }
-                else
-                {
-                    ParseContext.Initialize(new ReadOnlySequence<byte>(ZeroLengthMessageStreamData), out ParseContext zeroLengthCtx);
-                    value = codec.ValueCodec.Read(ref zeroLengthCtx);
-                }
+                value = codec.ValueCodec.Read(ref emptyValue);
             }
 
-            CheckReadEndOfStreamTag(ref ctx.state);
-            // Check that we've read exactly as much data as expected.
-            if (!SegmentedBufferHelper.IsReachedLimit(ref ctx.state))
-            {
-                throw InvalidProtocolBufferException.TruncatedMessage();
-            }
-            --ctx.state.recursionDepth;
-            SegmentedBufferHelper.PopLimit(ref ctx.state, oldLimit);
+            EndMessage(state: ref ctx.state, oldLimit: oldLimit);
 
             return new KeyValuePair<TKey, TValue>(key, value);
         }
 
         public static void ReadGroup(ref ParseContext ctx, IMessage message)
         {
-            if (ctx.state.recursionDepth >= ctx.state.recursionLimit)
+            uint expectedTag = BeginGroup(ref ctx.state);
+            ReadRawMessage(ref ctx, message);
+            EndGroup(state: ref ctx.state, expectedTag: expectedTag);
+        }
+
+        internal static int BeginMessage(ref ParserInternalState state, int length)
+        {
+            if (state.recursionDepth >= state.recursionLimit)
             {
                 throw InvalidProtocolBufferException.RecursionLimitExceeded();
             }
-            ++ctx.state.recursionDepth;
-            
-            uint tag = ctx.state.lastTag;
-            int fieldNumber = WireFormat.GetTagFieldNumber(tag);
-            ReadRawMessage(ref ctx, message);
-            CheckLastTagWas(ref ctx.state, WireFormat.MakeTag(fieldNumber, WireFormat.WireType.EndGroup));
+            int oldLimit = SegmentedBufferHelper.PushLimit(state: ref state, byteLimit: length);
+            ++state.recursionDepth;
+            return oldLimit;
+        }
 
-            --ctx.state.recursionDepth;
+        internal static void EndMessage(ref ParserInternalState state, int oldLimit)
+        {
+            CheckReadEndOfStreamTag(ref state);
+            if (!SegmentedBufferHelper.IsReachedLimit(ref state))
+            {
+                throw InvalidProtocolBufferException.TruncatedMessage();
+            }
+            --state.recursionDepth;
+            SegmentedBufferHelper.PopLimit(state: ref state, oldLimit: oldLimit);
+        }
+
+        internal static uint BeginGroup(ref ParserInternalState state)
+        {
+            if (state.recursionDepth >= state.recursionLimit)
+            {
+                throw InvalidProtocolBufferException.RecursionLimitExceeded();
+            }
+            ++state.recursionDepth;
+            return WireFormat.MakeTag(fieldNumber: WireFormat.GetTagFieldNumber(state.lastTag), wireType: WireFormat.WireType.EndGroup);
+        }
+
+        internal static void EndGroup(ref ParserInternalState state, uint expectedTag)
+        {
+            CheckLastTagWas(state: ref state, expectedTag: expectedTag);
+            --state.recursionDepth;
         }
 
         public static void ReadGroup(ref ParseContext ctx, int fieldNumber, UnknownFieldSet set)
@@ -202,6 +200,21 @@ namespace Google.Protobuf
             --ctx.state.recursionDepth;
         }
 
+        internal static void ReadRawMessage<T>(ref ParseContext ctx, ref T message, FieldCodec<T>.InputMerger merger) where T : IMessage
+        {
+            if (merger != null)
+            {
+                merger(ctx: ref ctx, value: ref message);
+                return;
+            }
+
+            // Older struct parsers only expose the interface path. Keep their box alive
+            // until the parse finishes so the caller receives the updated value.
+            IMessage target = message;
+            ReadRawMessage(ctx: ref ctx, message: target);
+            message = (T) target;
+        }
+
         public static void ReadRawMessage(ref ParseContext ctx, IMessage message)
         {
             if (message is IBufferMessage bufferMessage)
@@ -210,35 +223,25 @@ namespace Google.Protobuf
             }
             else
             {
-                // If we reached here, it means we've ran into a nested message with older generated code
-                // which doesn't provide the InternalMergeFrom method that takes a ParseContext.
-                // With a slight performance overhead, we can still parse this message just fine,
-                // but we need to find the original CodedInputStream instance that initiated this
-                // parsing process and make sure its internal state is up to date.
-                // Note that this performance overhead is not very high (basically copying contents of a struct)
-                // and it will only be incurred in case the application mixes older and newer generated code.
-                // Regenerating the code from .proto files will remove this overhead because it will
-                // generate the InternalMergeFrom method we need.
-
-                if (ctx.state.CodedInputStream == null)
+                // Older messages require the original coded reader, or one created lazily
+                // over the original array. Direct span and sequence inputs provide neither.
+                var codedInput = ctx.state.CodedInputStream;
+                if (codedInput == null)
                 {
-                    // This can only happen when the parsing started without providing a CodedInputStream instance
-                    // (e.g. ParseContext was created directly from a ReadOnlySequence).
-                    // That also means that one of the new parsing APIs was used at the top level
-                    // and in such case it is reasonable to require that all the nested message provide
-                    // up-to-date generated code with ParseContext support (and fail otherwise).
                     throw new InvalidProtocolBufferException($"Message {message.GetType().Name} doesn't provide the generated method that enables ParseContext-based parsing. You might need to regenerate the generated protobuf code.");
                 }
 
-                ctx.CopyStateTo(ctx.state.CodedInputStream);
+                ctx.CopyStateTo(codedInput);
                 try
                 {
-                    // fallback parse using the CodedInputStream that started current parsing tree
-                    message.MergeFrom(ctx.state.CodedInputStream);
+                    // Only a message without IBufferMessage gets here; this is its one parsing entry point and it is the parse target.
+#pragma warning disable CS0618
+                    message.MergeFrom(codedInput);
+#pragma warning restore CS0618
                 }
                 finally
                 {
-                    ctx.LoadStateFrom(ctx.state.CodedInputStream);
+                    ctx.LoadStateFrom(codedInput);
                 }
             }
         }

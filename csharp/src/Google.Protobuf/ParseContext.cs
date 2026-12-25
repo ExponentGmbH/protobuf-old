@@ -193,10 +193,30 @@ namespace Google.Protobuf
         public void ReadMessage(IMessage message) => ParsingPrimitivesMessages.ReadMessage(ref this, message);
 
         /// <summary>
+        /// Reads an embedded message into a struct without boxing it.
+        /// </summary>
+        public void ReadMessage<T>(ref T message) where T : struct, IBufferMessage
+        {
+            int oldLimit = ParsingPrimitivesMessages.BeginMessage(state: ref state, length: ReadLength());
+            message.InternalMergeFrom(ref this);
+            ParsingPrimitivesMessages.EndMessage(state: ref state, oldLimit: oldLimit);
+        }
+
+        /// <summary>
         /// Reads an embedded group field from the input.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void ReadGroup(IMessage message) => ParsingPrimitivesMessages.ReadGroup(ref this, message);
+
+        /// <summary>
+        /// Reads an embedded group into a struct without boxing it.
+        /// </summary>
+        public void ReadGroup<T>(ref T message) where T : struct, IBufferMessage
+        {
+            uint expectedTag = ParsingPrimitivesMessages.BeginGroup(ref state);
+            message.InternalMergeFrom(ref this);
+            ParsingPrimitivesMessages.EndGroup(state: ref state, expectedTag: expectedTag);
+        }
 
         /// <summary>
         /// Reads a bytes field value from the input.

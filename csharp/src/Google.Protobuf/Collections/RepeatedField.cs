@@ -185,7 +185,16 @@ namespace Google.Protobuf.Collections
         /// using the same codec.</returns>
         public int CalculateSize(FieldCodec<T> codec)
         {
-            return RepeatedFieldCalculateSize(codec, Count, array);
+            return CalculateSize(codec, default);
+        }
+
+        /// <summary>
+        /// Calculates the size of this collection based on the given codec, when it is written with the
+        /// settings in <paramref name="context"/>.
+        /// </summary>
+        public int CalculateSize(FieldCodec<T> codec, SizeContext context)
+        {
+            return RepeatedFieldCalculateSize(codec, Count, array, context);
         }
 
         /// <summary>
@@ -198,9 +207,23 @@ namespace Google.Protobuf.Collections
         )
             where TCollection : IReadOnlyList<T>
         {
+            return RepeatedFieldCalculateSize(codec, array, default(SizeContext));
+        }
+
+        /// <summary>
+        /// Wire size of every element of <paramref name="array"/>, when it is written with the settings
+        /// in <paramref name="context"/>.
+        /// </summary>
+        public static int RepeatedFieldCalculateSize<TCollection>(
+            FieldCodec<T> codec,
+            TCollection array,
+            SizeContext context
+        )
+            where TCollection : IReadOnlyList<T>
+        {
             // Preserve the parameter name reported by Enumerable.Count for a null collection.
             ProtoPreconditions.CheckNotNullUnconstrained(value: array, name: "source");
-            return RepeatedFieldCalculateSize(codec, array.Count, array);
+            return RepeatedFieldCalculateSize(codec, array.Count, array, context);
         }
 
         /// <summary>
@@ -211,6 +234,17 @@ namespace Google.Protobuf.Collections
             FieldCodec<T> codec,
             int count,
             TCollection array
+        )
+            where TCollection : IReadOnlyList<T>
+        {
+            return RepeatedFieldCalculateSize(codec, count, array, default);
+        }
+
+        private static int RepeatedFieldCalculateSize<TCollection>(
+            FieldCodec<T> codec,
+            int count,
+            TCollection array,
+            SizeContext context
         )
             where TCollection : IReadOnlyList<T>
         {
@@ -237,7 +271,7 @@ namespace Google.Protobuf.Collections
 
                 for (int i = 0; i < count; ++i)
                 {
-                    size += sizeCalculator(array[i]);
+                    size += sizeCalculator(array[i], context);
                 }
 
                 return size;
@@ -259,7 +293,8 @@ namespace Google.Protobuf.Collections
 
                 for (int i = 0; i < count; ++i)
                 {
-                    tmp += calculator(array[i]);
+                    // Only scalars are packed, and their size doesn't depend on the context.
+                    tmp += calculator(array[i], default);
                 }
 
                 return tmp;

@@ -131,10 +131,20 @@ void MessageGenerator::Generate(io::Printer* printer) {
   printer->Indent();
 
   // All static fields and properties
+  if (!MessageIsReference(*descriptor_)) {
+    printer->Print(vars,
+        "#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE\n"
+        "private static readonly pb::MessageParser<$class_name$> _parser = "
+        "pb::MessageParser.CreateStruct(() => new $class_name$());\n"
+        "#else\n");
+  }
   printer->Print(
       vars,
       "private static readonly pb::MessageParser<$class_name$> _parser = new "
       "pb::MessageParser<$class_name$>(() => new $class_name$());\n");
+  if (!MessageIsReference(*descriptor_)) {
+    printer->Print("#endif\n");
+  }
 
   if (MessageIncludesUndefinedFields(*descriptor_)) {
     printer->Print(
@@ -233,9 +243,11 @@ void MessageGenerator::Generate(io::Printer* printer) {
     vars["name"] = UnderscoresToCamelCase(oneof->name(), false);
     vars["property_name"] = UnderscoresToCamelCase(oneof->name(), true);
     vars["original_name"] = oneof->name();
+    if (MessageIsReference(*descriptor_)) {
+      printer->Print(vars, "private object? $name$_;\n");
+    }
     printer->Print(
       vars,
-      "private object? $name$_;\n"
       "/// <summary>Enum of possible cases for the \"$original_name$\" oneof.</summary>\n"
       "public enum $property_name$OneofCase {\n");
     printer->Indent();
@@ -250,20 +262,40 @@ void MessageGenerator::Generate(io::Printer* printer) {
     printer->Print("}\n");
     // TODO: Should we put the oneof .proto comments here?
     // It's unclear exactly where they should go.
-    printer->Print(vars,
-                   "private $property_name$OneofCase $name$Case_ = "
-                   "$property_name$OneofCase.None;\n");
+    if (MessageIsReference(*descriptor_)) {
+      printer->Print(vars,
+                     "private $property_name$OneofCase $name$Case_ = "
+                     "$property_name$OneofCase.None;\n");
+    } else {
+      // No initializer: struct field initializers need C# 10 and None is the zero value anyway.
+      printer->Print(vars, "private $property_name$OneofCase $name$Case_;\n");
+    }
     WriteGeneratedCodeAttributes(printer);
     printer->Print(vars,
                    "public $property_name$OneofCase $property_name$Case {\n"
                    "  get { return $name$Case_; }\n"
                    "}\n\n");
     WriteGeneratedCodeAttributes(printer);
-    printer->Print(vars,
-                   "public void Clear$property_name$() {\n"
-                   "  $name$Case_ = $property_name$OneofCase.None;\n"
-                   "  $name$_ = null;\n"
-                   "}\n\n");
+    if (MessageIsReference(*descriptor_)) {
+      // Private because clearing mutates an immutable record. OneofDescriptor finds it through reflection.
+      printer->Print(vars,
+                     "private void Clear$property_name$() {\n"
+                     "  $name$Case_ = $property_name$OneofCase.None;\n"
+                     "  $name$_ = null;\n"
+                     "}\n\n");
+    } else {
+      printer->Print(vars,
+                     "public void Clear$property_name$() {\n"
+                     "  $name$Case_ = $property_name$OneofCase.None;\n");
+      printer->Indent();
+      for (int j = 0; j < oneof->field_count(); j++) {
+        std::unique_ptr<FieldGeneratorBase> generator(
+            CreateFieldGeneratorInternal(oneof->field(j)));
+        generator->GenerateStructConstructorCode(printer);
+      }
+      printer->Outdent();
+      printer->Print("}\n\n");
+    }
   }
 
   // Standard methods
@@ -389,6 +421,12 @@ void MessageGenerator::GenerateCloningCode(io::Printer* printer) {
         // use ints instead of bytes since bytes lack bitwise operators, saving casts
         printer->Print("_hasBits$i$ = default;\n", "i", absl::StrCat(i));
       }
+      if (MessageIncludesUndefinedFields(*descriptor_)) {
+        printer->Print("_unknownFields = default;\n");
+      }
+      if (has_extension_ranges_) {
+        printer->Print("_extensions = default;\n");
+      }
       // For structs all fields need to be assigned before other code from constructor is called.
       for (int i = 0; i < descriptor_->field_count(); i++) {
         const FieldDescriptor* field = descriptor_->field(i);
@@ -403,10 +441,12 @@ void MessageGenerator::GenerateCloningCode(io::Printer* printer) {
         vars["name"] = UnderscoresToCamelCase(oneof->name(), false);
         vars["property_name"] = UnderscoresToCamelCase(oneof->name(), true);
         vars["original_name"] = oneof->name();
-        printer->Print(
-          vars,
-          "$name$_ = default;\n"
-          "$name$Case_ = default;\n");
+        printer->Print(vars, "$name$Case_ = default;\n");
+        for (int j = 0; j < oneof->field_count(); j++) {
+          std::unique_ptr<FieldGeneratorBase> generator(
+              CreateFieldGeneratorInternal(oneof->field(j)));
+          generator->GenerateStructConstructorCode(printer);
+        }
       }
       printer->Outdent();
     }
@@ -627,7 +667,15 @@ void MessageGenerator::GenerateMessageSerializationMethods(
   printer->Print("#endif\n\n");
 
   WriteGeneratedCodeAttributes(printer);
-  printer->Print("public int CalculateSize() {\n");
+  printer->Print(
+      "public int CalculateSize() {\n"
+      "  return CalculateSize(default(pb::SizeContext));\n"
+      "}\n\n");
+
+  // Public rather than an explicit IBufferMessage implementation, because
+  // messages don't implement that interface in ref struct compatibility mode.
+  WriteGeneratedCodeAttributes(printer);
+  printer->Print("public int CalculateSize(pb::SizeContext context) {\n");
   printer->Indent();
   printer->Print("int size = 0;\n");
   for (int i = 0; i < descriptor_->field_count(); i++) {
@@ -639,14 +687,14 @@ void MessageGenerator::GenerateMessageSerializationMethods(
   if (has_extension_ranges_) {
     printer->Print(
         "if (_extensions != null) {\n"
-        "  size += _extensions.CalculateSize();\n"
+        "  size += _extensions.CalculateSize(context);\n"
         "}\n");
   }
 
   if (MessageIncludesUndefinedFields(*descriptor_)) {
   printer->Print(
       "if (_unknownFields != null) {\n"
-      "  size += _unknownFields.CalculateSize();\n"
+      "  size += _unknownFields.CalculateSize(context);\n"
       "}\n");
   }
 
@@ -763,8 +811,16 @@ void MessageGenerator::GenerateMergingMethods(io::Printer* printer) {
     printer->Outdent();
     printer->Print("}\n\n");
   }
+  // Copying a struct copies its references to extensions and unknown fields, so
+  // a struct replaces them instead of changing what the original still uses.
   // Merge extensions
-  if (has_extension_ranges_) {
+  if (has_extension_ranges_ && !MessageIsReference(*descriptor_)) {
+    printer->Print(
+        "if (other._extensions != null) {\n"
+        "  _extensions = pb::ExtensionSet.Clone(_extensions);\n"
+        "  pb::ExtensionSet.MergeFrom(ref _extensions, other._extensions);\n"
+        "}\n");
+  } else if (has_extension_ranges_) {
     printer->Print(
         "pb::ExtensionSet.MergeFrom(ref _extensions, other._extensions);\n");
   }
@@ -772,17 +828,29 @@ void MessageGenerator::GenerateMergingMethods(io::Printer* printer) {
   if (MessageIncludesUndefinedFields(*descriptor_)) {
     // Merge unknown fields.
     printer->Print(
-        "_unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);\n");
+        MessageIsReference(*descriptor_)
+            ? "_unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);\n"
+            : "if (other._unknownFields != null) {\n"
+              "  _unknownFields = pb::UnknownFieldSet.MergeFrom(pb::UnknownFieldSet.Clone(_unknownFields), other._unknownFields);\n"
+              "}\n");
   }
 
   printer->Outdent();
   printer->Print("}\n\n");
 
   WriteGeneratedCodeAttributes(printer);
+  if (MessageIsReference(*descriptor_)) {
+    printer->Print(
+      "[System.Obsolete(\"Please find some other way because this violates immutability.\")]\n");
+  }
   printer->Print("public void MergeFrom(pb::CodedInputStream input) {\n");
   printer->Print("#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE\n");
   printer->Indent();
-  printer->Print("input.ReadRawMessage(this);\n");
+  if (MessageIsReference(*descriptor_)) {
+    printer->Print("input.ReadRawMessage(this);\n");
+  } else {
+    printer->Print("input.ReadRawMessage(ref this);\n");
+  }
   printer->Outdent();
   printer->Print("#else\n");
   printer->Indent();
@@ -825,6 +893,9 @@ void MessageGenerator::GenerateMainParseLoop(io::Printer* printer,
   printer->Indent();
   printer->Indent();
   if (MessageIncludesUndefinedFields(*descriptor_)) {
+    // Appends to the unknown fields a struct may share with a copy of itself.
+    // Cloning them here would run again for every piece of a nested struct
+    // that arrives in several pieces, which makes parsing it quadratic.
     if (has_extension_ranges_) {
       printer->Print(vars,
         "default:\n"

@@ -25,8 +25,25 @@ namespace Google.Protobuf
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void WriteMessage(ref WriteContext ctx, IMessage value)
         {
-            WritingPrimitives.WriteLength(ref ctx.buffer, ref ctx.state, value.CalculateSize());
+            WritingPrimitives.WriteLength(ref ctx.buffer, ref ctx.state, CalculateSize(value, ctx.state.SizeContext));
             WriteRawMessage(ref ctx, value);
+        }
+
+        /// <summary>
+        /// Calculates the size of a message, without a tag or a length prefix, when it is written
+        /// with the settings in <paramref name="context"/>.
+        /// </summary>
+        public static int CalculateSize(IMessage message, SizeContext context)
+        {
+            if (!context.DiscardUnknownFields)
+            {
+                return message.CalculateSize();
+            }
+            if (message is IBufferMessage bufferMessage)
+            {
+                return bufferMessage.CalculateSize(context);
+            }
+            throw CannotDiscardUnknownFields(message);
         }
 
         /// <summary>
@@ -51,6 +68,11 @@ namespace Google.Protobuf
             }
             else
             {
+                if (ctx.state.SizeContext.DiscardUnknownFields)
+                {
+                    throw CannotDiscardUnknownFields(message);
+                }
+
                 // If we reached here, it means we've ran into a nested message with older generated code
                 // which doesn't provide the InternalWriteTo method that takes a WriteContext.
                 // With a slight performance overhead, we can still serialize this message just fine,
@@ -83,5 +105,10 @@ namespace Google.Protobuf
                 }
             }
         }
+
+        // A class that doesn't implement IBufferMessage only offers CalculateSize(), which counts the unknown fields. Skipping them in the
+        // content would make the length prefixes too large, and keeping them would ignore what the caller asked for.
+        private static InvalidProtocolBufferException CannotDiscardUnknownFields(IMessage message) =>
+            new InvalidProtocolBufferException($"Message {message.GetType().Name} can't be written without its unknown fields, because its class doesn't implement IBufferMessage. Regenerate its code with the current protoc and compile it without GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE.");
     }
 }

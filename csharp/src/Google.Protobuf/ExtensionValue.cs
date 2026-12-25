@@ -18,7 +18,7 @@ namespace Google.Protobuf
 
         void MergeFrom(IExtensionValue value);
         void WriteTo(ref WriteContext ctx);
-        int CalculateSize();
+        int CalculateSize(SizeContext context);
         bool IsInitialized();
         object GetValue();
     }
@@ -34,9 +34,9 @@ namespace Google.Protobuf
             field = codec.DefaultValue;
         }
 
-        public int CalculateSize()
+        public int CalculateSize(SizeContext context)
         {
-            return codec.CalculateUnconditionalSizeWithTag(field);
+            return codec.CalculateUnconditionalSizeWithTag(field, context);
         }
 
         public IExtensionValue Clone()
@@ -126,9 +126,9 @@ namespace Google.Protobuf
             field = new RepeatedField<T>();
         }
 
-        public int CalculateSize()
+        public int CalculateSize(SizeContext context)
         {
-            return field.CalculateSize(codec);
+            return field.CalculateSize(codec, context);
         }
 
         public IExtensionValue Clone()
