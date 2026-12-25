@@ -14,6 +14,7 @@ using System.Linq;
 using Google.Protobuf.Buffers;
 using Google.Protobuf.Reflection;
 using Google.Protobuf.TestProtos;
+using Google.Protobuf.TestProtos.Immutability;
 using Google.Protobuf.WellKnownTypes;
 using NUnit.Framework;
 using Proto2 = Google.Protobuf.TestProtos.Proto2;
@@ -48,6 +49,15 @@ namespace Google.Protobuf
                 KeepAndDiscard("Extension", ExtensionParser, unknown => Message(18, Leaf(unknown))),
                 KeepAndDiscard("RepeatedExtension", ExtensionParser, unknown => Join(Message(48, Leaf(unknown)), Message(48, unknown))),
                 KeepAndDiscard("GroupExtension", ExtensionParser, unknown => Group(16, Join(Varint(17, 5), unknown))),
+                KeepAndDiscard("StructNested", StructOwner.Parser, unknown => Message(StructOwner.MessageFieldFieldNumber, Leaf(unknown))),
+                KeepAndDiscard("StructOptional", StructOwner.Parser, unknown => Message(StructOwner.OptionalMessageFieldFieldNumber, Leaf(unknown))),
+                KeepAndDiscard("StructRepeated", StructOwner.Parser, unknown => Message(StructOwner.RepeatedMessageFieldFieldNumber, Leaf(unknown))),
+                KeepAndDiscard("StructMapValue", StructOwner.Parser, unknown => Message(StructOwner.MapMessageFieldFieldNumber,
+                    Join(Message(1, new byte[] { (byte) 'k' }), Message(2, Leaf(unknown))))),
+                KeepAndDiscard("StructOneof", StructOwner.Parser, unknown => Message(StructOwner.MessageCaseFieldNumber, Leaf(unknown))),
+                KeepAndDiscard("StructInsideRecord", StructOwnerHolder.Parser, unknown => Join(
+                    Message(StructOwnerHolder.OwnerFieldNumber, Message(StructOwner.MessageFieldFieldNumber, Leaf(unknown))),
+                    unknown)),
             }.SelectMany(rows => rows);
         }
 

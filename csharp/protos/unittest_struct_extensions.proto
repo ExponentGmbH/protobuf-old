@@ -1,0 +1,21 @@
+// Input of csharp/src/Google.Protobuf.Test/StructCopyTest.cs: only proto2 messages can declare extensions.
+// unittest_immutability.proto has the command that generates it.
+syntax = "proto2";
+
+package protobuf_unittest_struct_extensions;
+
+import "unittest_immutability.proto";
+
+option csharp_namespace = "Google.Protobuf.TestProtos.Immutability";
+
+message ExtendableStruct {
+  option (protobuf_unittest_immutability.use_struct) = true;
+
+  optional int32 number = 1;
+
+  extensions 100 to 199;
+}
+
+extend ExtendableStruct {
+  repeated int32 repeated_struct_extension = 100;
+}

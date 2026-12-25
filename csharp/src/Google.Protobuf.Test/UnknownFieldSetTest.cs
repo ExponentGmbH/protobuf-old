@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Google.Protobuf.TestProtos;
+using Google.Protobuf.TestProtos.Immutability;
 using Google.Protobuf.WellKnownTypes;
 using NUnit.Framework;
 
@@ -167,6 +168,8 @@ namespace Google.Protobuf
         {
             yield return new TestCaseData(TestAllTypes.Parser, Nested(TestAllTypes.OneofNestedMessageFieldNumber)).SetArgDisplayNames("ClassOneof");
             yield return new TestCaseData(Value.Parser, Nested(Value.StructValueFieldNumber)).SetArgDisplayNames("Value");
+            yield return new TestCaseData(RecordOwner.Parser, Nested(RecordOwner.MessageCaseFieldNumber)).SetArgDisplayNames("RecordOneof");
+            yield return new TestCaseData(UnknownKeepingRecordOwner.Parser, Nested(UnknownKeepingRecordOwner.StructCaseFieldNumber)).SetArgDisplayNames("RecordStructOneof");
         }
 
         private static IEnumerable<TestCaseData> MessagesWithUnknownFields()
@@ -177,6 +180,10 @@ namespace Google.Protobuf
             }
             yield return new TestCaseData(TestEmptyMessage.Parser, UnknownVarint).SetArgDisplayNames("Class");
             yield return new TestCaseData(TestAllTypes.Parser, Nested(TestAllTypes.SingleNestedMessageFieldNumber)).SetArgDisplayNames("ClassNested");
+            yield return new TestCaseData(RecordLeaf.Parser, UnknownVarint).SetArgDisplayNames("Record");
+            yield return new TestCaseData(RecordOwner.Parser, Nested(RecordOwner.MessageFieldFieldNumber)).SetArgDisplayNames("RecordNested");
+            yield return new TestCaseData(RecordOwner.Parser, Nested(RecordOwner.OptionalMessageFieldFieldNumber)).SetArgDisplayNames("RecordOptional");
+            yield return new TestCaseData(UnknownKeepingRecordOwner.Parser, Nested(UnknownKeepingRecordOwner.StructFieldFieldNumber)).SetArgDisplayNames("RecordStruct");
         }
 
         // Callers that treat messages as immutable merge like this: clone the last result, then merge into the clone.

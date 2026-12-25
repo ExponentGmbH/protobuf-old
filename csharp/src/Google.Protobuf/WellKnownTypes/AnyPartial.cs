@@ -52,7 +52,11 @@ namespace Google.Protobuf.WellKnownTypes
         public bool Is(MessageDescriptor descriptor)
         {
             ProtoPreconditions.CheckNotNull(descriptor, nameof(descriptor));
-            return GetTypeName(TypeUrl) == descriptor.FullName;
+            int lastSlash = TypeUrl.LastIndexOf('/');
+            string fullName = descriptor.FullName;
+            return lastSlash == -1 ? fullName == "" :
+                TypeUrl.Length - lastSlash - 1 == fullName.Length &&
+                TypeUrl.EndsWith(value: fullName, comparisonType: System.StringComparison.Ordinal);
         }
 
         /// <summary>
@@ -77,13 +81,12 @@ namespace Google.Protobuf.WellKnownTypes
             // Note: this doesn't perform as well is it might. We could take a MessageParser<T> in an alternative overload,
             // which would be expected to perform slightly better... although the difference is likely to be negligible.
             T target = new T();
-            if (GetTypeName(TypeUrl) != target.Descriptor.FullName)
+            if (!Is(target.Descriptor))
             {
                 throw new InvalidProtocolBufferException(
                     $"Full type name for {target.Descriptor.Name} is {target.Descriptor.FullName}; Any message's type url is {TypeUrl}");
             }
-            target.MergeFrom(Value, discardUnknownFields, registry: null);
-            return target;
+            return target.MergeFrom(data: Value, discardUnknownFields: discardUnknownFields, merger: MessageParser.GetStructMerger(ref target));
         }
 
         /// <summary>
@@ -107,13 +110,12 @@ namespace Google.Protobuf.WellKnownTypes
             // Note: deliberately avoid writing anything to result until the end, in case it's being
             // monitored by other threads. (That would be a bug in the calling code, but let's not make it worse.)
             T target = new T();
-            if (GetTypeName(TypeUrl) != target.Descriptor.FullName)
+            if (!Is(target.Descriptor))
             {
                 result = default; // Can't use null as there's no class constraint, but this always *will* be null in real usage.
                 return false;
             }
-            target.MergeFrom(Value, discardUnknownFields, registry: null);
-            result = target;
+            result = target.MergeFrom(data: Value, discardUnknownFields: discardUnknownFields, merger: MessageParser.GetStructMerger(ref target));
             return true;
         }
 

@@ -267,7 +267,6 @@ namespace Google.Protobuf
                     {
                         // If we have to merge but the destination does not contain the field, create it.
                         destinationField = field.MessageType.Parser.CreateTemplate();
-                        field.Accessor.SetValue(destination, destinationField);
                     }
 
                     if (sourceField == null)
@@ -279,6 +278,7 @@ namespace Google.Protobuf
 
                     var childPath = path.Length == 0 ? entry.Key : path + "." + entry.Key;
                     Merge(entry.Value, childPath, (IMessage)sourceField, (IMessage)destinationField, options);
+                    field.Accessor.SetValue(destination, destinationField);
                     continue;
                 }
 
@@ -291,6 +291,11 @@ namespace Google.Protobuf
 
                     var sourceField = (IList)field.Accessor.GetValue(source);
                     var destinationField = (IList)field.Accessor.GetValue(destination);
+                    if (destinationField.IsReadOnly)
+                    {
+                        field.Accessor.SetValue(destination, ImmutableFieldCollections.Append(current: destinationField, items: sourceField));
+                        continue;
+                    }
                     foreach (var element in sourceField)
                     {
                         destinationField.Add(element);
@@ -329,6 +334,7 @@ namespace Google.Protobuf
                                     if (destinationValue != null)
                                     {
                                         destinationValue.MergeFrom(sourceByteString);
+                                        field.Accessor.SetValue(destination, destinationValue);
                                     }
                                     else
                                     {
