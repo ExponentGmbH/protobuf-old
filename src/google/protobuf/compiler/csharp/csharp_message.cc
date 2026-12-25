@@ -627,7 +627,15 @@ void MessageGenerator::GenerateMessageSerializationMethods(
   printer->Print("#endif\n\n");
 
   WriteGeneratedCodeAttributes(printer);
-  printer->Print("public int CalculateSize() {\n");
+  printer->Print(
+      "public int CalculateSize() {\n"
+      "  return CalculateSize(default(pb::SizeContext));\n"
+      "}\n\n");
+
+  // Public rather than an explicit IBufferMessage implementation, because
+  // messages don't implement that interface in ref struct compatibility mode.
+  WriteGeneratedCodeAttributes(printer);
+  printer->Print("public int CalculateSize(pb::SizeContext context) {\n");
   printer->Indent();
   printer->Print("int size = 0;\n");
   for (int i = 0; i < descriptor_->field_count(); i++) {
@@ -639,14 +647,14 @@ void MessageGenerator::GenerateMessageSerializationMethods(
   if (has_extension_ranges_) {
     printer->Print(
         "if (_extensions != null) {\n"
-        "  size += _extensions.CalculateSize();\n"
+        "  size += _extensions.CalculateSize(context);\n"
         "}\n");
   }
 
   if (MessageIncludesUndefinedFields(*descriptor_)) {
   printer->Print(
       "if (_unknownFields != null) {\n"
-      "  size += _unknownFields.CalculateSize();\n"
+      "  size += _unknownFields.CalculateSize(context);\n"
       "}\n");
   }
 
@@ -763,8 +771,16 @@ void MessageGenerator::GenerateMergingMethods(io::Printer* printer) {
     printer->Outdent();
     printer->Print("}\n\n");
   }
+  // Copying a struct copies its references to extensions and unknown fields, so
+  // a struct replaces them instead of changing what the original still uses.
   // Merge extensions
-  if (has_extension_ranges_) {
+  if (has_extension_ranges_ && !MessageIsReference(*descriptor_)) {
+    printer->Print(
+        "if (other._extensions != null) {\n"
+        "  _extensions = pb::ExtensionSet.Clone(_extensions);\n"
+        "  pb::ExtensionSet.MergeFrom(ref _extensions, other._extensions);\n"
+        "}\n");
+  } else if (has_extension_ranges_) {
     printer->Print(
         "pb::ExtensionSet.MergeFrom(ref _extensions, other._extensions);\n");
   }
@@ -772,7 +788,11 @@ void MessageGenerator::GenerateMergingMethods(io::Printer* printer) {
   if (MessageIncludesUndefinedFields(*descriptor_)) {
     // Merge unknown fields.
     printer->Print(
-        "_unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);\n");
+        MessageIsReference(*descriptor_)
+            ? "_unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);\n"
+            : "if (other._unknownFields != null) {\n"
+              "  _unknownFields = pb::UnknownFieldSet.MergeFrom(pb::UnknownFieldSet.Clone(_unknownFields), other._unknownFields);\n"
+              "}\n");
   }
 
   printer->Outdent();
@@ -825,6 +845,9 @@ void MessageGenerator::GenerateMainParseLoop(io::Printer* printer,
   printer->Indent();
   printer->Indent();
   if (MessageIncludesUndefinedFields(*descriptor_)) {
+    // Appends to the unknown fields a struct may share with a copy of itself.
+    // Cloning them here would run again for every piece of a nested struct
+    // that arrives in several pieces, which makes parsing it quadratic.
     if (has_extension_ranges_) {
       printer->Print(vars,
         "default:\n"

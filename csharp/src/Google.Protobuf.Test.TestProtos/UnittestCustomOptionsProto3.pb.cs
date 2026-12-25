@@ -446,6 +446,12 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (Field1.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Field1);
@@ -454,7 +460,7 @@ namespace UnitTest.Issues.TestProtos {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(OneofField);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -656,9 +662,15 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -817,9 +829,15 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -978,9 +996,15 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -1139,9 +1163,15 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -1300,9 +1330,15 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -1475,9 +1511,15 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -1636,9 +1678,15 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -1797,9 +1845,15 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -1958,9 +2012,15 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -2119,9 +2179,15 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -2280,9 +2346,15 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -2526,6 +2598,12 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (Foo != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Foo);
@@ -2538,7 +2616,7 @@ namespace UnitTest.Issues.TestProtos {
       }
       size += foo4_.CalculateSize(_repeated_foo4_codec);
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -2826,19 +2904,25 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (bar_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Bar);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Bar, context);
       }
       if (Baz != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Baz);
       }
       if (fred_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Fred);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Fred, context);
       }
-      size += barney_.CalculateSize(_repeated_barney_codec);
+      size += barney_.CalculateSize(_repeated_barney_codec, context);
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -3083,12 +3167,18 @@ namespace UnitTest.Issues.TestProtos {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public int CalculateSize() {
+          return CalculateSize(default(pb::SizeContext));
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize(pb::SizeContext context) {
           int size = 0;
           if (Waldo != 0) {
             size += 1 + pb::CodedOutputStream.ComputeInt32Size(Waldo);
           }
           if (_unknownFields != null) {
-            size += _unknownFields.CalculateSize();
+            size += _unknownFields.CalculateSize(context);
           }
           return size;
         }
@@ -3296,12 +3386,18 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (Qux != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Qux);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -3474,9 +3570,15 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -3710,6 +3812,12 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (I != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(I);
@@ -3718,10 +3826,10 @@ namespace UnitTest.Issues.TestProtos {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(S);
       }
       if (sub_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Sub);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Sub, context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -3945,12 +4053,18 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (Fieldname != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Fieldname);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -4123,9 +4237,15 @@ namespace UnitTest.Issues.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -4315,12 +4435,18 @@ namespace UnitTest.Issues.TestProtos {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public int CalculateSize() {
+          return CalculateSize(default(pb::SizeContext));
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize(pb::SizeContext context) {
           int size = 0;
           if (NestedField != 0) {
             size += 1 + pb::CodedOutputStream.ComputeInt32Size(NestedField);
           }
           if (_unknownFields != null) {
-            size += _unknownFields.CalculateSize();
+            size += _unknownFields.CalculateSize(context);
           }
           return size;
         }

@@ -20,6 +20,10 @@ namespace Google.Protobuf
 
         internal WriteBufferHelper writeBufferHelper;
 
+        // The settings the content is written with. Every length prefix has to be computed with them too, so that it
+        // matches the content that follows it.
+        internal SizeContext SizeContext { get; set; }
+
         // If non-null, the top level parse method was started with given coded output stream as an argument
         // which also means we can potentially fallback to calling WriteTo(CodedOutputStream cos) if needed.
         internal CodedOutputStream CodedOutputStream => writeBufferHelper.CodedOutputStream;

@@ -122,6 +122,36 @@ namespace Google.Protobuf
             Assert.AreEqual($"Message {typeof(LegacyGeneratedCodeMessageA).Name} doesn't provide the generated method that enables WriteContext-based serialization. You might need to regenerate the generated protobuf code.", exception.Message);
         }
 
+        // Field 2 of the outer message, and an unknown field 1000 inside the legacy message in field 1.
+        private static readonly byte[] LegacyMessageWithUnknownField = { 0x0A, 0x03, 0xC0, 0x3E, 0x05, 0x10, 0x07 };
+
+        [Test]
+        public void LegacyGeneratedCodeKeepsUnknownFieldsByDefault()
+        {
+            var message = new ParseContextEnabledMessageB();
+            new CodedInputStream(LegacyMessageWithUnknownField).ReadRawMessage(message);
+
+            Assert.AreEqual(LegacyMessageWithUnknownField.Length, message.CalculateSize());
+            Assert.AreEqual(LegacyMessageWithUnknownField, message.ToByteArray());
+        }
+
+        [Test]
+        public void LegacyGeneratedCodeThrowsWhenDiscardingUnknownFields()
+        {
+            // The legacy message can only calculate its size including unknown fields, so its length prefix
+            // would not match if they were left out.
+            var message = new ParseContextEnabledMessageB();
+            new CodedInputStream(LegacyMessageWithUnknownField).ReadRawMessage(message);
+            string expected = $"Message {typeof(LegacyGeneratedCodeMessageA).Name} can't be written without its unknown fields, because its class doesn't implement IBufferMessage. Regenerate its code with the current protoc and compile it without GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE.";
+
+            Assert.AreEqual(expected, Assert.Throws<InvalidProtocolBufferException>(
+                () => message.CalculateSize(new SizeContext(discardUnknownFields: true))).Message);
+            Assert.AreEqual(expected, Assert.Throws<InvalidProtocolBufferException>(
+                () => message.ToByteArray(discardUnknownFields: true)).Message);
+            Assert.AreEqual(expected, Assert.Throws<InvalidProtocolBufferException>(
+                () => message.WriteTo(new MemoryStream(), discardUnknownFields: true)).Message);
+        }
+
         // hand-modified version of a generated message that only provides the legacy
         // MergeFrom(CodedInputStream) method and doesn't implement IBufferMessage.
         private sealed partial class LegacyGeneratedCodeMessageA : pb::IMessage {
@@ -229,15 +259,19 @@ namespace Google.Protobuf
           }
 
           public int CalculateSize() {
+            return CalculateSize(default(pb::SizeContext));
+          }
+
+          public int CalculateSize(pb::SizeContext context) {
             int size = 0;
             if (a_ != null) {
-              size += 1 + pb::CodedOutputStream.ComputeMessageSize(A);
+              size += 1 + pb::CodedOutputStream.ComputeMessageSize(A, context);
             }
             if (OptionalInt32 != 0) {
               size += 1 + pb::CodedOutputStream.ComputeInt32Size(OptionalInt32);
             }
             if (_unknownFields != null) {
-              size += _unknownFields.CalculateSize();
+              size += _unknownFields.CalculateSize(context);
             }
             return size;
           }

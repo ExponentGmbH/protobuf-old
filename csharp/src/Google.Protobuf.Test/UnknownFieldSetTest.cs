@@ -7,8 +7,12 @@
 // https://developers.google.com/open-source/licenses/bsd
 #endregion
 
+using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Google.Protobuf.TestProtos;
+using Google.Protobuf.WellKnownTypes;
 using NUnit.Framework;
 
 namespace Google.Protobuf
@@ -111,6 +115,115 @@ namespace Google.Protobuf
             Assert.AreEqual(message.CalculateSize(), otherEmptyMessage.CalculateSize());
             Assert.AreEqual(message.ToByteArray(), otherEmptyMessage.ToByteArray());
         }
+
+        public static readonly TestCaseData[] UnknownWireTypes =
+        {
+            new TestCaseData("A03E05").SetArgDisplayNames("Varint"),
+            new TestCaseData("A53E05000000").SetArgDisplayNames("Fixed32"),
+            new TestCaseData("A13E0500000000000000").SetArgDisplayNames("Fixed64"),
+            new TestCaseData("A23E0161").SetArgDisplayNames("LengthDelimited"),
+            new TestCaseData("A33E0805A43E").SetArgDisplayNames("Group"),
+        };
+
+        [Test]
+        [TestCaseSource(nameof(UnknownWireTypes))]
+        public void MergeIntoClone_LeavesTheOriginalUnchanged(string unknownFieldHex)
+        {
+            byte[] wire = Enumerable.Range(start: 0, count: unknownFieldHex.Length / 2)
+                .Select(index => Convert.ToByte(value: unknownFieldHex.Substring(startIndex: index * 2, length: 2), fromBase: 16))
+                .ToArray();
+            TestEmptyMessage original = TestEmptyMessage.Parser.ParseFrom(wire);
+            TestEmptyMessage untouched = TestEmptyMessage.Parser.ParseFrom(wire);
+            TestEmptyMessage twice = TestEmptyMessage.Parser.ParseFrom(wire.Concat(wire).ToArray());
+
+            for (int iteration = 0; iteration < 3; iteration++)
+            {
+                TestEmptyMessage merged = original.Clone();
+                merged.MergeFrom(original);
+                Assert.AreEqual(expected: untouched, actual: original);
+                Assert.AreEqual(expected: twice, actual: merged);
+
+                TestEmptyMessage parsedInto = original.Clone();
+                parsedInto.MergeFrom(wire);
+                Assert.AreEqual(expected: untouched, actual: original);
+                Assert.AreEqual(expected: twice, actual: parsedInto);
+            }
+        }
+
+        // Field 1000, a varint.
+        private static readonly byte[] UnknownVarint = { 0xC0, 0x3E, 0x05 };
+
+        private static byte[] Nested(int fieldNumber)
+        {
+            using var stream = new MemoryStream();
+            var output = new CodedOutputStream(stream);
+            output.WriteTag(fieldNumber, WireFormat.WireType.LengthDelimited);
+            output.WriteBytes(ByteString.CopyFrom(UnknownVarint));
+            output.Flush();
+            return stream.ToArray();
+        }
+
+        private static IEnumerable<TestCaseData> OneofsWithUnknownFields()
+        {
+            yield return new TestCaseData(TestAllTypes.Parser, Nested(TestAllTypes.OneofNestedMessageFieldNumber)).SetArgDisplayNames("ClassOneof");
+            yield return new TestCaseData(Value.Parser, Nested(Value.StructValueFieldNumber)).SetArgDisplayNames("Value");
+        }
+
+        private static IEnumerable<TestCaseData> MessagesWithUnknownFields()
+        {
+            foreach (TestCaseData oneof in OneofsWithUnknownFields())
+            {
+                yield return oneof;
+            }
+            yield return new TestCaseData(TestEmptyMessage.Parser, UnknownVarint).SetArgDisplayNames("Class");
+            yield return new TestCaseData(TestAllTypes.Parser, Nested(TestAllTypes.SingleNestedMessageFieldNumber)).SetArgDisplayNames("ClassNested");
+        }
+
+        // Callers that treat messages as immutable merge like this: clone the last result, then merge into the clone.
+        [Test]
+        [TestCaseSource(nameof(MessagesWithUnknownFields))]
+        public void CloneThenMergeRepeatedly_NeverChangesAnEarlierMessage<T>(MessageParser<T> parser, byte[] wire)
+            where T : IMessage<T>
+        {
+            T addition = parser.ParseFrom(wire);
+            var results = new List<T> { parser.ParseFrom(new byte[0]) };
+
+            for (int round = 1; round <= 4; round++)
+            {
+                T result = results[results.Count - 1].Clone();
+                result.MergeFrom(addition);
+                results.Add(result);
+
+                Assert.AreEqual(expected: wire, actual: addition.ToByteArray());
+                for (int merged = 0; merged < results.Count; merged++)
+                {
+                    byte[] repeated = Enumerable.Repeat(wire, merged).SelectMany(part => part).ToArray();
+                    Assert.AreEqual(expected: parser.ParseFrom(repeated).ToByteArray(), actual: results[merged].ToByteArray());
+                }
+            }
+        }
+
+#if NET6_0_OR_GREATER
+        // A message may send one nested message in many pieces, so the memory for each piece must not depend on how many
+        // came before it.
+        [Test]
+        [TestCaseSource(nameof(OneofsWithUnknownFields))]
+        public void ParseInPieces_AllocatesLinearly<T>(MessageParser<T> parser, byte[] wire) where T : IMessage<T>
+        {
+            long Allocated(int pieces)
+            {
+                byte[] repeated = Enumerable.Repeat(wire, pieces).SelectMany(piece => piece).ToArray();
+                parser.ParseFrom(repeated);
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                parser.ParseFrom(repeated);
+                return GC.GetAllocatedBytesForCurrentThread() - before;
+            }
+
+            // Ten times the pieces need ten times the memory; the rest is room for how lists grow. Quadratic growth
+            // would need a hundred times.
+            Assert.Less(Allocated(pieces: 10000), 20 * Allocated(pieces: 1000));
+        }
+#endif
 
         [Test]
         public void TestClone_LengthDelimited()

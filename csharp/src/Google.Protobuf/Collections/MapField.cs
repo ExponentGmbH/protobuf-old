@@ -511,7 +511,7 @@ namespace Google.Protobuf.Collections
             {
                 ctx.WriteTag(codec.MapTag);
 
-                WritingPrimitives.WriteLength(ref ctx.buffer, ref ctx.state, CalculateEntrySize(codec, entry));
+                WritingPrimitives.WriteLength(ref ctx.buffer, ref ctx.state, CalculateEntrySize(codec, entry, ctx.state.SizeContext));
                 codec.KeyCodec.WriteTagAndValue(ref ctx, entry.Key);
                 codec.ValueCodec.WriteTagAndValue(ref ctx, entry.Value);
             }
@@ -524,17 +524,34 @@ namespace Google.Protobuf.Collections
         /// <returns></returns>
         public int CalculateSize(Codec codec)
         {
-            return MapFieldCalculateSize(codec, list);
+            return CalculateSize(codec, default);
+        }
+
+        /// <summary>
+        /// Calculates the size of this map based on the given entry codec, when it is written with the
+        /// settings in <paramref name="context"/>.
+        /// </summary>
+        public int CalculateSize(Codec codec, SizeContext context)
+        {
+            return MapFieldCalculateSize(codec, list, context);
         }
 
         /// <summary>
         /// Wire size of <paramref name="list"/>, with each pair encoded as a tagged, length-prefixed entry.
         /// </summary>
         public static int MapFieldCalculateSize(Codec codec, IEnumerable<System.Collections.Generic.KeyValuePair<TKey, TValue>> list) {
+            return MapFieldCalculateSize(codec, list, default);
+        }
+
+        /// <summary>
+        /// Wire size of <paramref name="list"/>, with each pair encoded as a tagged, length-prefixed entry,
+        /// when it is written with the settings in <paramref name="context"/>.
+        /// </summary>
+        public static int MapFieldCalculateSize(Codec codec, IEnumerable<System.Collections.Generic.KeyValuePair<TKey, TValue>> list, SizeContext context) {
             int size = 0;
             foreach (var entry in list)
             {
-                int entrySize = CalculateEntrySize(codec, entry);
+                int entrySize = CalculateEntrySize(codec, entry, context);
 
                 size += CodedOutputStream.ComputeRawVarint32Size(codec.MapTag);
                 size += CodedOutputStream.ComputeLengthSize(entrySize) + entrySize;
@@ -542,9 +559,9 @@ namespace Google.Protobuf.Collections
             return size;
         }
 
-        private static int CalculateEntrySize(Codec codec, KeyValuePair<TKey, TValue> entry)
+        private static int CalculateEntrySize(Codec codec, KeyValuePair<TKey, TValue> entry, SizeContext context)
         {
-            return codec.KeyCodec.CalculateSizeWithTag(entry.Key) + codec.ValueCodec.CalculateSizeWithTag(entry.Value);
+            return codec.KeyCodec.CalculateSizeWithTag(entry.Key) + codec.ValueCodec.CalculateSizeWithTag(entry.Value, context);
         }
 
         /// <summary>

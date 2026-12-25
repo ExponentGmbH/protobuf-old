@@ -722,33 +722,39 @@ namespace Google.Protobuf.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (anyField_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(AnyField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(AnyField, context);
       }
       if (apiField_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(ApiField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(ApiField, context);
       }
       if (durationField_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(DurationField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(DurationField, context);
       }
       if (emptyField_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(EmptyField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(EmptyField, context);
       }
       if (fieldMaskField_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(FieldMaskField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(FieldMaskField, context);
       }
       if (sourceContextField_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(SourceContextField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(SourceContextField, context);
       }
       if (structField_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(StructField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(StructField, context);
       }
       if (timestampField_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(TimestampField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(TimestampField, context);
       }
       if (typeField_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(TypeField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(TypeField, context);
       }
       if (doubleField_ != null) {
         size += _single_doubleField_codec.CalculateSizeWithTag(DoubleField);
@@ -778,10 +784,10 @@ namespace Google.Protobuf.TestProtos {
         size += _single_bytesField_codec.CalculateSizeWithTag(BytesField);
       }
       if (valueField_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(ValueField);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(ValueField, context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -1605,27 +1611,33 @@ namespace Google.Protobuf.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
-      size += anyField_.CalculateSize(_repeated_anyField_codec);
-      size += apiField_.CalculateSize(_repeated_apiField_codec);
-      size += durationField_.CalculateSize(_repeated_durationField_codec);
-      size += emptyField_.CalculateSize(_repeated_emptyField_codec);
-      size += fieldMaskField_.CalculateSize(_repeated_fieldMaskField_codec);
-      size += sourceContextField_.CalculateSize(_repeated_sourceContextField_codec);
-      size += structField_.CalculateSize(_repeated_structField_codec);
-      size += timestampField_.CalculateSize(_repeated_timestampField_codec);
-      size += typeField_.CalculateSize(_repeated_typeField_codec);
-      size += doubleField_.CalculateSize(_repeated_doubleField_codec);
-      size += floatField_.CalculateSize(_repeated_floatField_codec);
-      size += int64Field_.CalculateSize(_repeated_int64Field_codec);
-      size += uint64Field_.CalculateSize(_repeated_uint64Field_codec);
-      size += int32Field_.CalculateSize(_repeated_int32Field_codec);
-      size += uint32Field_.CalculateSize(_repeated_uint32Field_codec);
-      size += boolField_.CalculateSize(_repeated_boolField_codec);
-      size += stringField_.CalculateSize(_repeated_stringField_codec);
-      size += bytesField_.CalculateSize(_repeated_bytesField_codec);
+      size += anyField_.CalculateSize(_repeated_anyField_codec, context);
+      size += apiField_.CalculateSize(_repeated_apiField_codec, context);
+      size += durationField_.CalculateSize(_repeated_durationField_codec, context);
+      size += emptyField_.CalculateSize(_repeated_emptyField_codec, context);
+      size += fieldMaskField_.CalculateSize(_repeated_fieldMaskField_codec, context);
+      size += sourceContextField_.CalculateSize(_repeated_sourceContextField_codec, context);
+      size += structField_.CalculateSize(_repeated_structField_codec, context);
+      size += timestampField_.CalculateSize(_repeated_timestampField_codec, context);
+      size += typeField_.CalculateSize(_repeated_typeField_codec, context);
+      size += doubleField_.CalculateSize(_repeated_doubleField_codec, context);
+      size += floatField_.CalculateSize(_repeated_floatField_codec, context);
+      size += int64Field_.CalculateSize(_repeated_int64Field_codec, context);
+      size += uint64Field_.CalculateSize(_repeated_uint64Field_codec, context);
+      size += int32Field_.CalculateSize(_repeated_int32Field_codec, context);
+      size += uint32Field_.CalculateSize(_repeated_uint32Field_codec, context);
+      size += boolField_.CalculateSize(_repeated_boolField_codec, context);
+      size += stringField_.CalculateSize(_repeated_stringField_codec, context);
+      size += bytesField_.CalculateSize(_repeated_bytesField_codec, context);
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -2429,33 +2441,39 @@ namespace Google.Protobuf.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (oneofFieldCase_ == OneofFieldOneofCase.AnyField) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(AnyField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(AnyField, context);
       }
       if (oneofFieldCase_ == OneofFieldOneofCase.ApiField) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(ApiField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(ApiField, context);
       }
       if (oneofFieldCase_ == OneofFieldOneofCase.DurationField) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(DurationField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(DurationField, context);
       }
       if (oneofFieldCase_ == OneofFieldOneofCase.EmptyField) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(EmptyField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(EmptyField, context);
       }
       if (oneofFieldCase_ == OneofFieldOneofCase.FieldMaskField) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(FieldMaskField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(FieldMaskField, context);
       }
       if (oneofFieldCase_ == OneofFieldOneofCase.SourceContextField) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(SourceContextField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(SourceContextField, context);
       }
       if (oneofFieldCase_ == OneofFieldOneofCase.StructField) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(StructField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(StructField, context);
       }
       if (oneofFieldCase_ == OneofFieldOneofCase.TimestampField) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(TimestampField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(TimestampField, context);
       }
       if (oneofFieldCase_ == OneofFieldOneofCase.TypeField) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(TypeField);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(TypeField, context);
       }
       if (oneofFieldCase_ == OneofFieldOneofCase.DoubleField) {
         size += _oneof_doubleField_codec.CalculateSizeWithTag(DoubleField);
@@ -2485,7 +2503,7 @@ namespace Google.Protobuf.TestProtos {
         size += _oneof_bytesField_codec.CalculateSizeWithTag(BytesField);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -3255,27 +3273,33 @@ namespace Google.Protobuf.TestProtos {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
-      size += anyField_.CalculateSize(_map_anyField_codec);
-      size += apiField_.CalculateSize(_map_apiField_codec);
-      size += durationField_.CalculateSize(_map_durationField_codec);
-      size += emptyField_.CalculateSize(_map_emptyField_codec);
-      size += fieldMaskField_.CalculateSize(_map_fieldMaskField_codec);
-      size += sourceContextField_.CalculateSize(_map_sourceContextField_codec);
-      size += structField_.CalculateSize(_map_structField_codec);
-      size += timestampField_.CalculateSize(_map_timestampField_codec);
-      size += typeField_.CalculateSize(_map_typeField_codec);
-      size += doubleField_.CalculateSize(_map_doubleField_codec);
-      size += floatField_.CalculateSize(_map_floatField_codec);
-      size += int64Field_.CalculateSize(_map_int64Field_codec);
-      size += uint64Field_.CalculateSize(_map_uint64Field_codec);
-      size += int32Field_.CalculateSize(_map_int32Field_codec);
-      size += uint32Field_.CalculateSize(_map_uint32Field_codec);
-      size += boolField_.CalculateSize(_map_boolField_codec);
-      size += stringField_.CalculateSize(_map_stringField_codec);
-      size += bytesField_.CalculateSize(_map_bytesField_codec);
+      size += anyField_.CalculateSize(_map_anyField_codec, context);
+      size += apiField_.CalculateSize(_map_apiField_codec, context);
+      size += durationField_.CalculateSize(_map_durationField_codec, context);
+      size += emptyField_.CalculateSize(_map_emptyField_codec, context);
+      size += fieldMaskField_.CalculateSize(_map_fieldMaskField_codec, context);
+      size += sourceContextField_.CalculateSize(_map_sourceContextField_codec, context);
+      size += structField_.CalculateSize(_map_structField_codec, context);
+      size += timestampField_.CalculateSize(_map_timestampField_codec, context);
+      size += typeField_.CalculateSize(_map_typeField_codec, context);
+      size += doubleField_.CalculateSize(_map_doubleField_codec, context);
+      size += floatField_.CalculateSize(_map_floatField_codec, context);
+      size += int64Field_.CalculateSize(_map_int64Field_codec, context);
+      size += uint64Field_.CalculateSize(_map_uint64Field_codec, context);
+      size += int32Field_.CalculateSize(_map_int32Field_codec, context);
+      size += uint32Field_.CalculateSize(_map_uint32Field_codec, context);
+      size += boolField_.CalculateSize(_map_boolField_codec, context);
+      size += stringField_.CalculateSize(_map_stringField_codec, context);
+      size += bytesField_.CalculateSize(_map_bytesField_codec, context);
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }

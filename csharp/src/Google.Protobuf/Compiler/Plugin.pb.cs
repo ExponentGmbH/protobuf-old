@@ -321,6 +321,12 @@ namespace Google.Protobuf.Compiler {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasMajor) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Major);
@@ -335,7 +341,7 @@ namespace Google.Protobuf.Compiler {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Suffix);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -686,18 +692,24 @@ namespace Google.Protobuf.Compiler {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       size += fileToGenerate_.CalculateSize(_repeated_fileToGenerate_codec);
       if (HasParameter) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Parameter);
       }
-      size += protoFile_.CalculateSize(_repeated_protoFile_codec);
-      size += sourceFileDescriptors_.CalculateSize(_repeated_sourceFileDescriptors_codec);
+      size += protoFile_.CalculateSize(_repeated_protoFile_codec, context);
+      size += sourceFileDescriptors_.CalculateSize(_repeated_sourceFileDescriptors_codec, context);
       if (compilerVersion_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(CompilerVersion);
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(CompilerVersion, context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -1112,6 +1124,12 @@ namespace Google.Protobuf.Compiler {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasError) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Error);
@@ -1125,9 +1143,9 @@ namespace Google.Protobuf.Compiler {
       if (HasMaximumEdition) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(MaximumEdition);
       }
-      size += file_.CalculateSize(_repeated_file_codec);
+      size += file_.CalculateSize(_repeated_file_codec, context);
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -1548,6 +1566,12 @@ namespace Google.Protobuf.Compiler {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public int CalculateSize() {
+          return CalculateSize(default(pb::SizeContext));
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize(pb::SizeContext context) {
           int size = 0;
           if (HasName) {
             size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
@@ -1559,10 +1583,10 @@ namespace Google.Protobuf.Compiler {
             size += 1 + pb::CodedOutputStream.ComputeStringSize(Content);
           }
           if (generatedCodeInfo_ != null) {
-            size += 2 + pb::CodedOutputStream.ComputeMessageSize(GeneratedCodeInfo);
+            size += 2 + pb::CodedOutputStream.ComputeMessageSize(GeneratedCodeInfo, context);
           }
           if (_unknownFields != null) {
-            size += _unknownFields.CalculateSize();
+            size += _unknownFields.CalculateSize(context);
           }
           return size;
         }

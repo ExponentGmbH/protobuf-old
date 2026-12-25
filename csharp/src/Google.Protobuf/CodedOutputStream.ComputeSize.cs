@@ -119,7 +119,16 @@ namespace Google.Protobuf
         /// </summary>
         public static int ComputeGroupSize(IMessage value)
         {
-            return value.CalculateSize();
+            return ComputeGroupSize(value, default);
+        }
+
+        /// <summary>
+        /// Computes the number of bytes that would be needed to encode a
+        /// group field with the settings in <paramref name="context"/>.
+        /// </summary>
+        public static int ComputeGroupSize(IMessage value, SizeContext context)
+        {
+            return WritingPrimitivesMessages.CalculateSize(value, context);
         }
 
         /// <summary>
@@ -128,7 +137,16 @@ namespace Google.Protobuf
         /// </summary>
         public static int ComputeMessageSize(IMessage value)
         {
-            int size = value.CalculateSize();
+            return ComputeMessageSize(value, default);
+        }
+
+        /// <summary>
+        /// Computes the number of bytes that would be needed to encode an
+        /// embedded message field, including its length, with the settings in <paramref name="context"/>.
+        /// </summary>
+        public static int ComputeMessageSize(IMessage value, SizeContext context)
+        {
+            int size = WritingPrimitivesMessages.CalculateSize(value, context);
             return ComputeLengthSize(size) + size;
         }
 

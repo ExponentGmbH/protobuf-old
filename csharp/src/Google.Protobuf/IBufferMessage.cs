@@ -26,5 +26,13 @@ namespace Google.Protobuf
         /// Users should never invoke this method directly.
         /// </summary>        
         void InternalWriteTo(ref WriteContext ctx);
+
+        /// <summary>
+        /// Calculates the size of this message in Protocol Buffer wire format, in bytes, when it is
+        /// written with the settings in <paramref name="context"/>.
+        /// </summary>
+        /// <param name="context">The settings the message will be written with.</param>
+        /// <returns>The number of bytes required to write this message.</returns>
+        int CalculateSize(SizeContext context);
     }
 }
