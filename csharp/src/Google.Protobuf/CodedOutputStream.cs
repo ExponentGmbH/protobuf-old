@@ -164,6 +164,20 @@ namespace Google.Protobuf
         /// </remarks>
         public bool Deterministic { get; set; }
 
+        /// <summary>
+        /// Configures whether unknown fields are left out of the messages written to this stream, including nested
+        /// messages. The default is <c>false</c>: unknown fields are written.
+        /// </summary>
+        /// <remarks>
+        /// A length written before a message must be calculated with the same setting, by passing a
+        /// <see cref="SizeContext"/> to <c>CalculateSize</c>. <see cref="WriteMessage(IMessage)"/> does this itself.
+        /// </remarks>
+        public bool DiscardUnknownFields
+        {
+            get { return state.SizeContext.DiscardUnknownFields; }
+            set { state.SizeContext = new SizeContext(discardUnknownFields: value); }
+        }
+
         #region Writing of values (not including tags)
 
         /// <summary>

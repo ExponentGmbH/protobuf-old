@@ -266,6 +266,12 @@ namespace UnitTest.Issues.TestProtos.SelfreferentialOptions {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasIntOpt) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(IntOpt);
@@ -274,10 +280,10 @@ namespace UnitTest.Issues.TestProtos.SelfreferentialOptions {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Foo);
       }
       if (_extensions != null) {
-        size += _extensions.CalculateSize();
+        size += _extensions.CalculateSize(context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }

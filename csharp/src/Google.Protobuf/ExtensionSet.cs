@@ -351,12 +351,17 @@ namespace Google.Protobuf
         /// <summary>
         /// Calculates the size of this extension set
         /// </summary>
-        public int CalculateSize()
+        public int CalculateSize() => CalculateSize(default);
+
+        /// <summary>
+        /// Calculates the size of this extension set when it is written with the settings in <paramref name="context"/>
+        /// </summary>
+        public int CalculateSize(SizeContext context)
         {
             int size = 0;
             foreach (var value in ValuesByNumber.Values)
             {
-                size += value.CalculateSize();
+                size += value.CalculateSize(context);
             }
             return size;
         }

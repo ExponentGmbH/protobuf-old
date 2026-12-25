@@ -154,7 +154,7 @@ namespace Google.Protobuf
             return new FieldCodec<string>(
                 (ref ParseContext ctx) => ctx.ReadString(),
                 (ref WriteContext ctx, string value) => ctx.WriteString(value),
-                CodedOutputStream.ComputeStringSize,
+                static (value, _) => CodedOutputStream.ComputeStringSize(value),
                 tag,
                 defaultValue
             );
@@ -171,7 +171,7 @@ namespace Google.Protobuf
             return new FieldCodec<ByteString>(
                 (ref ParseContext ctx) => ctx.ReadBytes(),
                 (ref WriteContext ctx, ByteString value) => ctx.WriteBytes(value),
-                CodedOutputStream.ComputeBytesSize,
+                static (value, _) => CodedOutputStream.ComputeBytesSize(value),
                 tag,
                 defaultValue
             );
@@ -205,7 +205,7 @@ namespace Google.Protobuf
             return new FieldCodec<int>(
                 (ref ParseContext ctx) => ctx.ReadInt32(),
                 (ref WriteContext output, int value) => output.WriteInt32(value),
-                CodedOutputStream.ComputeInt32Size,
+                static (value, _) => CodedOutputStream.ComputeInt32Size(value),
                 tag,
                 defaultValue
             );
@@ -222,7 +222,7 @@ namespace Google.Protobuf
             return new FieldCodec<int>(
                 (ref ParseContext ctx) => ctx.ReadSInt32(),
                 (ref WriteContext output, int value) => output.WriteSInt32(value),
-                CodedOutputStream.ComputeSInt32Size,
+                static (value, _) => CodedOutputStream.ComputeSInt32Size(value),
                 tag,
                 defaultValue
             );
@@ -273,7 +273,7 @@ namespace Google.Protobuf
             return new FieldCodec<uint>(
                 (ref ParseContext ctx) => ctx.ReadUInt32(),
                 (ref WriteContext output, uint value) => output.WriteUInt32(value),
-                CodedOutputStream.ComputeUInt32Size,
+                static (value, _) => CodedOutputStream.ComputeUInt32Size(value),
                 tag,
                 defaultValue
             );
@@ -290,7 +290,7 @@ namespace Google.Protobuf
             return new FieldCodec<long>(
                 (ref ParseContext ctx) => ctx.ReadInt64(),
                 (ref WriteContext output, long value) => output.WriteInt64(value),
-                CodedOutputStream.ComputeInt64Size,
+                static (value, _) => CodedOutputStream.ComputeInt64Size(value),
                 tag,
                 defaultValue
             );
@@ -307,7 +307,7 @@ namespace Google.Protobuf
             return new FieldCodec<long>(
                 (ref ParseContext ctx) => ctx.ReadSInt64(),
                 (ref WriteContext output, long value) => output.WriteSInt64(value),
-                CodedOutputStream.ComputeSInt64Size,
+                static (value, _) => CodedOutputStream.ComputeSInt64Size(value),
                 tag,
                 defaultValue
             );
@@ -358,7 +358,7 @@ namespace Google.Protobuf
             return new FieldCodec<ulong>(
                 (ref ParseContext ctx) => ctx.ReadUInt64(),
                 (ref WriteContext output, ulong value) => output.WriteUInt64(value),
-                CodedOutputStream.ComputeUInt64Size,
+                static (value, _) => CodedOutputStream.ComputeUInt64Size(value),
                 tag,
                 defaultValue
             );
@@ -419,7 +419,7 @@ namespace Google.Protobuf
             return new FieldCodec<T>(
                 (ref ParseContext ctx) => fromInt32(ctx.ReadEnum()),
                 (ref WriteContext output, T value) => output.WriteEnum(toInt32(value)),
-                value => CodedOutputStream.ComputeEnumSize(toInt32(value)),
+                (value, _) => CodedOutputStream.ComputeEnumSize(toInt32(value)),
                 tag,
                 defaultValue
             );
@@ -467,7 +467,7 @@ namespace Google.Protobuf
                     }
                     return true;
                 },
-                message => CodedOutputStream.ComputeMessageSize(message),
+                static (message, context) => CodedOutputStream.ComputeMessageSize(message, context),
                 tag
             );
         }
@@ -501,7 +501,7 @@ namespace Google.Protobuf
                     v.MergeFrom(v2);
                     return true;
                 },
-                message => CodedOutputStream.ComputeMessageSize(message),
+                static (message, context) => CodedOutputStream.ComputeMessageSize(message, context),
                 tag
             );
         }
@@ -549,7 +549,7 @@ namespace Google.Protobuf
                     }
                     return true;
                 },
-                message => CodedOutputStream.ComputeGroupSize(message),
+                static (message, context) => CodedOutputStream.ComputeGroupSize(message, context),
                 startTag,
                 endTag
             );
@@ -572,7 +572,7 @@ namespace Google.Protobuf
                     v = v2;
                     return v == null;
                 },
-                value => WrapperCodecs.CalculateSize<T>(value, nestedCodec),
+                (value, _) => WrapperCodecs.CalculateSize<T>(value, nestedCodec),
                 tag,
                 0,
                 null
@@ -600,7 +600,7 @@ namespace Google.Protobuf
                     }
                     return v.HasValue;
                 },
-                value =>
+                (value, _) =>
                     value == null ? 0 : WrapperCodecs.CalculateSize<T>(value.Value, nestedCodec),
                 tag,
                 0,
@@ -874,9 +874,9 @@ namespace Google.Protobuf
         internal ValueWriter<T> ValueWriter { get; }
 
         /// <summary>
-        /// Returns the size calculator for just a value.
+        /// Returns the size calculator for just a value. Only messages and groups depend on the context.
         /// </summary>
-        internal Func<T, int> ValueSizeCalculator { get; }
+        internal Func<T, SizeContext, int> ValueSizeCalculator { get; }
 
         /// <summary>
         /// Returns a delegate to read a value from a coded input stream. It is assumed that
@@ -935,7 +935,7 @@ namespace Google.Protobuf
             uint tag,
             T defaultValue
         )
-            : this(reader, writer, _ => fixedSize, tag, defaultValue)
+            : this(reader, writer, (_, _) => fixedSize, tag, defaultValue)
         {
             FixedSize = fixedSize;
         }
@@ -943,7 +943,7 @@ namespace Google.Protobuf
         internal FieldCodec(
             ValueReader<T> reader,
             ValueWriter<T> writer,
-            Func<T, int> sizeCalculator,
+            Func<T, SizeContext, int> sizeCalculator,
             uint tag,
             T defaultValue
         )
@@ -967,7 +967,7 @@ namespace Google.Protobuf
             ValueWriter<T> writer,
             InputMerger inputMerger,
             ValuesMerger valuesMerger,
-            Func<T, int> sizeCalculator,
+            Func<T, SizeContext, int> sizeCalculator,
             uint tag,
             uint endTag = 0
         )
@@ -987,7 +987,7 @@ namespace Google.Protobuf
             ValueWriter<T> writer,
             InputMerger inputMerger,
             ValuesMerger valuesMerger,
-            Func<T, int> sizeCalculator,
+            Func<T, SizeContext, int> sizeCalculator,
             uint tag,
             uint endTag,
             T defaultValue
@@ -1083,15 +1083,17 @@ namespace Google.Protobuf
         /// Calculates the size required to write the given value, with a tag,
         /// if the value is not the default.
         /// </summary>
-        public int CalculateSizeWithTag(T value) =>
-            IsDefault(value) ? 0 : ValueSizeCalculator(value) + tagSize;
+        public int CalculateSizeWithTag(T value) => CalculateSizeWithTag(value, default);
+
+        internal int CalculateSizeWithTag(T value, SizeContext context) =>
+            IsDefault(value) ? 0 : ValueSizeCalculator(value, context) + tagSize;
 
         /// <summary>
         /// Calculates the size required to write the given value, with a tag, even
         /// if the value is the default.
         /// </summary>
-        internal int CalculateUnconditionalSizeWithTag(T value) =>
-            ValueSizeCalculator(value) + tagSize;
+        internal int CalculateUnconditionalSizeWithTag(T value, SizeContext context) =>
+            ValueSizeCalculator(value, context) + tagSize;
 
         private bool IsDefault(T value) => EqualityComparer.Equals(value, DefaultValue);
     }

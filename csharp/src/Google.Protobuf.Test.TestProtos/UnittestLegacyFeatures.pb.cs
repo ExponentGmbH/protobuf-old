@@ -219,15 +219,21 @@ namespace LegacyFeaturesUnittest {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (HasRequiredField) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(RequiredField);
       }
       if (HasDelimitedField) {
-        size += 2 + pb::CodedOutputStream.ComputeGroupSize(DelimitedField);
+        size += 2 + pb::CodedOutputStream.ComputeGroupSize(DelimitedField, context);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }

@@ -33,9 +33,15 @@ namespace Google.Protobuf
 
         // <summary>Deserializes protobuf.</summary>
         /// <param name="data">The data to merge, which must be protobuf-encoded binary data.</param>
-        public static T Deserialize<T>(byte[] data) where T: IMessage, new() {
+        public static T Deserialize<T>(byte[] data) where T: IMessage, new() =>
+            Deserialize<T>(data, discardUnknownFields: false);
+
+        /// <summary>Deserializes protobuf, optionally discarding unknown fields.</summary>
+        /// <param name="data">The data to merge, which must be protobuf-encoded binary data.</param>
+        /// <param name="discardUnknownFields">Whether to skip unknown fields instead of keeping them in the message, also in nested messages.</param>
+        public static T Deserialize<T>(byte[] data, bool discardUnknownFields) where T: IMessage, new() {
             T value = new T();
-            value.MergeFrom(data);
+            value.MergeFrom(data, discardUnknownFields, registry: null);
             return value;
         }
 
@@ -54,9 +60,17 @@ namespace Google.Protobuf
         /// <param name="data">The data to merge, which must be protobuf-encoded binary data.</param>
         /// <param name="offset">The offset of the slice to merge.</param>
         /// <param name="length">The length of the slice to merge.</param>
-        public static T Deserialize<T>(byte[] data, int offset, int length) where T: IMessage, new() {
+        public static T Deserialize<T>(byte[] data, int offset, int length) where T: IMessage, new() =>
+            Deserialize<T>(data, offset, length, discardUnknownFields: false);
+
+        /// <summary>Deserializes protobuf, optionally discarding unknown fields.</summary>
+        /// <param name="data">The data to merge, which must be protobuf-encoded binary data.</param>
+        /// <param name="offset">The offset of the slice to merge.</param>
+        /// <param name="length">The length of the slice to merge.</param>
+        /// <param name="discardUnknownFields">Whether to skip unknown fields instead of keeping them in the message, also in nested messages.</param>
+        public static T Deserialize<T>(byte[] data, int offset, int length, bool discardUnknownFields) where T: IMessage, new() {
             T value = new T();
-            value.MergeFrom(data, offset, length);
+            value.MergeFrom(data, offset, length, discardUnknownFields, registry: null);
             return value;
         }
 
@@ -71,9 +85,15 @@ namespace Google.Protobuf
 
         // <summary>Deserializes protobuf.</summary>
         /// <param name="data">The data to merge, which must be protobuf-encoded binary data.</param>
-        public static T Deserialize<T>(ByteString data) where T: IMessage, new() {
+        public static T Deserialize<T>(ByteString data) where T: IMessage, new() =>
+            Deserialize<T>(data, discardUnknownFields: false);
+
+        /// <summary>Deserializes protobuf, optionally discarding unknown fields.</summary>
+        /// <param name="data">The data to merge, which must be protobuf-encoded binary data.</param>
+        /// <param name="discardUnknownFields">Whether to skip unknown fields instead of keeping them in the message, also in nested messages.</param>
+        public static T Deserialize<T>(ByteString data, bool discardUnknownFields) where T: IMessage, new() {
             T value = new T();
-            value.MergeFrom(data);
+            value.MergeFrom(data, discardUnknownFields, registry: null);
             return value;
         }
 
@@ -89,9 +109,15 @@ namespace Google.Protobuf
 
         /// <summary>Deserializes protobuf.</summary>
         /// <param name="data">The data to merge, which must be protobuf-encoded binary data.</param>
-        public static T Deserialize<T>(Stream data) where T: IMessage, new() {
+        public static T Deserialize<T>(Stream data) where T: IMessage, new() =>
+            Deserialize<T>(data, discardUnknownFields: false);
+
+        /// <summary>Deserializes protobuf, optionally discarding unknown fields.</summary>
+        /// <param name="data">The data to merge, which must be protobuf-encoded binary data.</param>
+        /// <param name="discardUnknownFields">Whether to skip unknown fields instead of keeping them in the message, also in nested messages.</param>
+        public static T Deserialize<T>(Stream data, bool discardUnknownFields) where T: IMessage, new() {
             T value = new T();
-            value.MergeFrom(data);
+            value.MergeFrom(data, discardUnknownFields, registry: null);
             return value;
         }
 
@@ -107,9 +133,17 @@ namespace Google.Protobuf
 
         /// <summary>Deserializes protobuf.</summary>
         /// <param name="span">Span containing the data to merge, which must be protobuf-encoded binary data.</param>
-        public static T Deserialize<T>(ReadOnlySpan<byte> span) where T: IMessage, new() {
+        [SecuritySafeCritical]
+        public static T Deserialize<T>(ReadOnlySpan<byte> span) where T: IMessage, new() =>
+            Deserialize<T>(span, discardUnknownFields: false);
+
+        /// <summary>Deserializes protobuf, optionally discarding unknown fields.</summary>
+        /// <param name="span">The data to merge, which must be protobuf-encoded binary data.</param>
+        /// <param name="discardUnknownFields">Whether to skip unknown fields instead of keeping them in the message, also in nested messages.</param>
+        [SecuritySafeCritical]
+        public static T Deserialize<T>(ReadOnlySpan<byte> span, bool discardUnknownFields) where T: IMessage, new() {
             T value = new T();
-            value.MergeFrom(span);
+            value.MergeFrom(span, discardUnknownFields, registry: null);
             return value;
         }
 
@@ -144,9 +178,15 @@ namespace Google.Protobuf
         /// specified by the length will be consumed.
         /// </remarks>
         /// <param name="input">Stream containing the data to merge, which must be protobuf-encoded binary data.</param>
-        public static T DeserializeDelimited<T>(Stream input) where T: IMessage, new() {
+        public static T DeserializeDelimited<T>(Stream input) where T: IMessage, new() =>
+            DeserializeDelimited<T>(input, discardUnknownFields: false);
+
+        /// <summary>Deserializes protobuf, optionally discarding unknown fields.</summary>
+        /// <param name="input">Stream containing the data to merge, which must be protobuf-encoded binary data.</param>
+        /// <param name="discardUnknownFields">Whether to skip unknown fields instead of keeping them in the message, also in nested messages.</param>
+        public static T DeserializeDelimited<T>(Stream input, bool discardUnknownFields) where T: IMessage, new() {
             T value = new T();
-            value.MergeDelimitedFrom(input);
+            value.MergeDelimitedFrom(input, discardUnknownFields, registry: null);
             return value;
         }
 
@@ -155,11 +195,20 @@ namespace Google.Protobuf
         /// </summary>
         /// <param name="message">The message to convert.</param>
         /// <returns>The message data as a byte array.</returns>
-        public static byte[] ToByteArray(this IMessage message)
+        public static byte[] ToByteArray(this IMessage message) => ToByteArray(message, discardUnknownFields: false);
+
+        /// <summary>
+        /// Converts the given message into a byte array in protobuf encoding, optionally discarding unknown fields.
+        /// </summary>
+        /// <param name="message">The message to convert.</param>
+        /// <param name="discardUnknownFields">Whether to leave out unknown fields, also in nested messages.</param>
+        /// <returns>The message data as a byte array.</returns>
+        public static byte[] ToByteArray(this IMessage message, bool discardUnknownFields)
         {
             ProtoPreconditions.CheckNotNull(message, nameof(message));
-            byte[] result = new byte[message.CalculateSize()];
+            byte[] result = new byte[WritingPrimitivesMessages.CalculateSize(message, new SizeContext(discardUnknownFields))];
             CodedOutputStream output = new CodedOutputStream(result);
+            output.DiscardUnknownFields = discardUnknownFields;
             message.WriteTo(output);
             output.CheckNoSpaceLeft();
             return result;
@@ -170,12 +219,21 @@ namespace Google.Protobuf
         /// </summary>
         /// <param name="message">The message to convert.</param>
         /// <returns>The message data as a byte array.</returns>
-        public static byte[] ToByteArrayDeterministic(this IMessage message)
+        public static byte[] ToByteArrayDeterministic(this IMessage message) => ToByteArrayDeterministic(message, discardUnknownFields: false);
+
+        /// <summary>
+        /// Converts the given message into a byte array in protobuf encoding, optionally discarding unknown fields.
+        /// </summary>
+        /// <param name="message">The message to convert.</param>
+        /// <param name="discardUnknownFields">Whether to leave out unknown fields, also in nested messages.</param>
+        /// <returns>The message data as a byte array.</returns>
+        public static byte[] ToByteArrayDeterministic(this IMessage message, bool discardUnknownFields)
         {
             ProtoPreconditions.CheckNotNull(message, nameof(message));
-            byte[] result = new byte[message.CalculateSize()];
+            byte[] result = new byte[WritingPrimitivesMessages.CalculateSize(message, new SizeContext(discardUnknownFields))];
             CodedOutputStream output = new CodedOutputStream(result);
             output.Deterministic = true;
+            output.DiscardUnknownFields = discardUnknownFields;
             message.WriteTo(output);
             output.CheckNoSpaceLeft();
             return result;
@@ -186,11 +244,20 @@ namespace Google.Protobuf
         /// </summary>
         /// <param name="message">The message to write to the stream.</param>
         /// <param name="output">The stream to write to.</param>
-        public static void WriteTo(this IMessage message, Stream output)
+        public static void WriteTo(this IMessage message, Stream output) => WriteTo(message, output, discardUnknownFields: false);
+
+        /// <summary>
+        /// Writes the given message data to the given stream in protobuf encoding, optionally discarding unknown fields.
+        /// </summary>
+        /// <param name="message">The message to write.</param>
+        /// <param name="output">The stream to write to.</param>
+        /// <param name="discardUnknownFields">Whether to leave out unknown fields, also in nested messages.</param>
+        public static void WriteTo(this IMessage message, Stream output, bool discardUnknownFields)
         {
             ProtoPreconditions.CheckNotNull(message, nameof(message));
             ProtoPreconditions.CheckNotNull(output, nameof(output));
             CodedOutputStream codedOutput = new CodedOutputStream(output);
+            codedOutput.DiscardUnknownFields = discardUnknownFields;
             message.WriteTo(codedOutput);
             codedOutput.Flush();
         }
@@ -200,12 +267,22 @@ namespace Google.Protobuf
         /// </summary>
         /// <param name="message">The message to write.</param>
         /// <param name="output">The output stream to write to.</param>
-        public static void WriteDelimitedTo(this IMessage message, Stream output)
+        public static void WriteDelimitedTo(this IMessage message, Stream output) =>
+            WriteDelimitedTo(message, output, discardUnknownFields: false);
+
+        /// <summary>
+        /// Writes the length and then data of the given message to a stream, optionally discarding unknown fields.
+        /// </summary>
+        /// <param name="message">The message to write.</param>
+        /// <param name="output">The output stream to write to.</param>
+        /// <param name="discardUnknownFields">Whether to leave out unknown fields, also in nested messages.</param>
+        public static void WriteDelimitedTo(this IMessage message, Stream output, bool discardUnknownFields)
         {
             ProtoPreconditions.CheckNotNull(message, nameof(message));
             ProtoPreconditions.CheckNotNull(output, nameof(output));
             CodedOutputStream codedOutput = new CodedOutputStream(output);
-            codedOutput.WriteLength(message.CalculateSize());
+            codedOutput.DiscardUnknownFields = discardUnknownFields;
+            codedOutput.WriteLength(WritingPrimitivesMessages.CalculateSize(message, new SizeContext(discardUnknownFields)));
             message.WriteTo(codedOutput);
             codedOutput.Flush();
         }
@@ -215,10 +292,18 @@ namespace Google.Protobuf
         /// </summary>
         /// <param name="message">The message to convert.</param>
         /// <returns>The message data as a byte string.</returns>
-        public static ByteString ToByteString(this IMessage message)
+        public static ByteString ToByteString(this IMessage message) => ToByteString(message, discardUnknownFields: false);
+
+        /// <summary>
+        /// Converts the given message into a byte string in protobuf encoding, optionally discarding unknown fields.
+        /// </summary>
+        /// <param name="message">The message to convert.</param>
+        /// <param name="discardUnknownFields">Whether to leave out unknown fields, also in nested messages.</param>
+        /// <returns>The message data as a byte string.</returns>
+        public static ByteString ToByteString(this IMessage message, bool discardUnknownFields)
         {
             ProtoPreconditions.CheckNotNull(message, nameof(message));
-            return ByteString.AttachBytes(message.ToByteArray());
+            return ByteString.AttachBytes(message.ToByteArray(discardUnknownFields));
         }
 
         /// <summary>
@@ -227,12 +312,23 @@ namespace Google.Protobuf
         /// <param name="message">The message to write to the stream.</param>
         /// <param name="output">The stream to write to.</param>
         [SecuritySafeCritical]
-        public static void WriteTo(this IMessage message, IBufferWriter<byte> output)
+        public static void WriteTo(this IMessage message, IBufferWriter<byte> output) =>
+            WriteTo(message, output, discardUnknownFields: false);
+
+        /// <summary>
+        /// Writes the given message data to the given buffer writer in protobuf encoding, optionally discarding unknown fields.
+        /// </summary>
+        /// <param name="message">The message to write.</param>
+        /// <param name="output">The buffer writer to write to.</param>
+        /// <param name="discardUnknownFields">Whether to leave out unknown fields, also in nested messages.</param>
+        [SecuritySafeCritical]
+        public static void WriteTo(this IMessage message, IBufferWriter<byte> output, bool discardUnknownFields)
         {
             ProtoPreconditions.CheckNotNull(message, nameof(message));
             ProtoPreconditions.CheckNotNull(output, nameof(output));
 
             WriteContext.Initialize(output, out WriteContext ctx);
+            ctx.state.SizeContext = new SizeContext(discardUnknownFields);
             WritingPrimitivesMessages.WriteRawMessage(ref ctx, message);
             ctx.Flush();
         }
@@ -245,11 +341,24 @@ namespace Google.Protobuf
         /// <param name="message">The message to write to the stream.</param>
         /// <param name="output">The span to write to. Size must match size of the message exactly.</param>
         [SecuritySafeCritical]
-        public static void WriteTo(this IMessage message, Span<byte> output)
+        public static void WriteTo(this IMessage message, Span<byte> output) =>
+            WriteTo(message, output, discardUnknownFields: false);
+
+        /// <summary>
+        /// Writes the given message data to the given span in protobuf encoding, optionally discarding unknown fields.
+        /// The size of the destination span needs to fit the size of the message exactly, calculated
+        /// with a matching <see cref="SizeContext"/>, otherwise an exception is thrown.
+        /// </summary>
+        /// <param name="message">The message to write.</param>
+        /// <param name="output">The span to write to. Size must match size of the message exactly.</param>
+        /// <param name="discardUnknownFields">Whether to leave out unknown fields, also in nested messages.</param>
+        [SecuritySafeCritical]
+        public static void WriteTo(this IMessage message, Span<byte> output, bool discardUnknownFields)
         {
             ProtoPreconditions.CheckNotNull(message, nameof(message));
 
             WriteContext.Initialize(ref output, out WriteContext ctx);
+            ctx.state.SizeContext = new SizeContext(discardUnknownFields);
             WritingPrimitivesMessages.WriteRawMessage(ref ctx, message);
             ctx.CheckNoSpaceLeft();
         }

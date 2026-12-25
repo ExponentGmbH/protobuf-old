@@ -173,7 +173,7 @@ namespace Google.Protobuf
                     
                     codedOutput.Flush();
                     Assert.AreNotEqual(0, stream.Position);
-                    Assert.AreEqual(stream.Position, codec.ValueSizeCalculator(codec.DefaultValue));
+                    Assert.AreEqual(stream.Position, codec.ValueSizeCalculator(codec.DefaultValue, default));
                     stream.Position = 0;
                     var codedInput = new CodedInputStream(stream);
                     Assert.AreEqual(codec.DefaultValue, codec.Read(codedInput));

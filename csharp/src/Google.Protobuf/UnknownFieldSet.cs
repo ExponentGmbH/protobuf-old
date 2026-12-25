@@ -28,7 +28,8 @@ namespace Google.Protobuf
     [DebuggerTypeProxy(typeof(UnknownFieldSetDebugView))]
     public sealed partial class UnknownFieldSet
     {
-        private readonly IDictionary<int, UnknownField> fields = new Dictionary<int, UnknownField>();
+        // Not IDictionary: enumerating through the interface boxes the enumerator on every size and write.
+        private readonly Dictionary<int, UnknownField> fields = new Dictionary<int, UnknownField>();
 
         /// <summary>
         /// Creates a new UnknownFieldSet.
@@ -46,11 +47,11 @@ namespace Google.Protobuf
         }
 
         /// <summary>
-        /// Serializes the set and writes it to <paramref name="output"/>.
+        /// Serializes the set and writes it to <paramref name="output"/>, or writes nothing if
+        /// <paramref name="output"/> is configured to discard unknown fields.
         /// </summary>
         public void WriteTo(CodedOutputStream output)
         {
-            #if WRITE_UNKNOWNS
             WriteContext.Initialize(output, out WriteContext ctx);
             try
             {
@@ -60,38 +61,46 @@ namespace Google.Protobuf
             {
                 ctx.CopyStateTo(output);
             }
-            #endif
         }
 
         /// <summary>
-        /// Serializes the set and writes it to <paramref name="ctx"/>.
+        /// Serializes the set and writes it to <paramref name="ctx"/>, or writes nothing if
+        /// <paramref name="ctx"/> is configured to discard unknown fields.
         /// </summary>
         [SecuritySafeCritical]
         public void WriteTo(ref WriteContext ctx)
         {
-#if WRITE_UNKNOWNS
+            if (ctx.state.SizeContext.DiscardUnknownFields)
+            {
+                return;
+            }
             foreach (KeyValuePair<int, UnknownField> entry in fields)
             {
                 entry.Value.WriteTo(entry.Key, ref ctx);
             }
-#endif
         }
 
         /// <summary>
         /// Gets the number of bytes required to encode this set.
         /// </summary>
-        public int CalculateSize()
+        public int CalculateSize() => CalculateSize(default);
+
+        /// <summary>
+        /// Gets the number of bytes this set takes up in a message sized with <paramref name="context"/>:
+        /// 0 if the context discards unknown fields.
+        /// </summary>
+        public int CalculateSize(SizeContext context)
         {
-#if WRITE_UNKNOWNS
+            if (context.DiscardUnknownFields)
+            {
+                return 0;
+            }
             int result = 0;
             foreach (KeyValuePair<int, UnknownField> entry in fields)
             {
                 result += entry.Value.GetSerializedSize(entry.Key);
             }
             return result;
-#else
-            return 0;
-#endif
         }
 
         /// <summary>
@@ -354,6 +363,9 @@ namespace Google.Protobuf
             }
             else
             {
+                // This shares the field with the other set, so a later merge or parse into this set changes both.
+                // Copying it here would make parsing quadratic: a message in a oneof that arrives in many pieces is
+                // merged into a new message for each piece. Clone copies the fields instead.
                 AddOrReplaceField(number, field);
             }
             return this;
@@ -369,7 +381,11 @@ namespace Google.Protobuf
                 return null;
             }
             UnknownFieldSet unknownFields = new UnknownFieldSet();
-            unknownFields.MergeFrom(other);
+            foreach (KeyValuePair<int, UnknownField> entry in other.fields)
+            {
+                // Nested groups can be shared, because nothing changes a group once it is in a field.
+                unknownFields.AddOrReplaceField(entry.Key, new UnknownField().MergeFrom(entry.Value));
+            }
             return unknownFields;
         }
 

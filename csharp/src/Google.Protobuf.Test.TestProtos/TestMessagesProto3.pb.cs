@@ -3455,6 +3455,12 @@ namespace ProtobufTestMessages.Proto3 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (OptionalInt32 != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(OptionalInt32);
@@ -3502,10 +3508,10 @@ namespace ProtobufTestMessages.Proto3 {
         size += 1 + pb::CodedOutputStream.ComputeBytesSize(OptionalBytes);
       }
       if (optionalNestedMessage_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalNestedMessage);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalNestedMessage, context);
       }
       if (optionalForeignMessage_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalForeignMessage);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalForeignMessage, context);
       }
       if (OptionalNestedEnum != global::ProtobufTestMessages.Proto3.TestAllTypesProto3.Types.NestedEnum.Foo) {
         size += 2 + pb::CodedOutputStream.ComputeEnumSize((int) OptionalNestedEnum);
@@ -3523,7 +3529,7 @@ namespace ProtobufTestMessages.Proto3 {
         size += 2 + pb::CodedOutputStream.ComputeStringSize(OptionalCord);
       }
       if (recursiveMessage_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(RecursiveMessage);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(RecursiveMessage, context);
       }
       size += repeatedInt32_.CalculateSize(_repeated_repeatedInt32_codec);
       size += repeatedInt64_.CalculateSize(_repeated_repeatedInt64_codec);
@@ -3540,8 +3546,8 @@ namespace ProtobufTestMessages.Proto3 {
       size += repeatedBool_.CalculateSize(_repeated_repeatedBool_codec);
       size += repeatedString_.CalculateSize(_repeated_repeatedString_codec);
       size += repeatedBytes_.CalculateSize(_repeated_repeatedBytes_codec);
-      size += repeatedNestedMessage_.CalculateSize(_repeated_repeatedNestedMessage_codec);
-      size += repeatedForeignMessage_.CalculateSize(_repeated_repeatedForeignMessage_codec);
+      size += repeatedNestedMessage_.CalculateSize(_repeated_repeatedNestedMessage_codec, context);
+      size += repeatedForeignMessage_.CalculateSize(_repeated_repeatedForeignMessage_codec, context);
       size += repeatedNestedEnum_.CalculateSize(_repeated_repeatedNestedEnum_codec);
       size += repeatedForeignEnum_.CalculateSize(_repeated_repeatedForeignEnum_codec);
       size += repeatedStringPiece_.CalculateSize(_repeated_repeatedStringPiece_codec);
@@ -3574,30 +3580,30 @@ namespace ProtobufTestMessages.Proto3 {
       size += unpackedDouble_.CalculateSize(_repeated_unpackedDouble_codec);
       size += unpackedBool_.CalculateSize(_repeated_unpackedBool_codec);
       size += unpackedNestedEnum_.CalculateSize(_repeated_unpackedNestedEnum_codec);
-      size += mapInt32Int32_.CalculateSize(_map_mapInt32Int32_codec);
-      size += mapInt64Int64_.CalculateSize(_map_mapInt64Int64_codec);
-      size += mapUint32Uint32_.CalculateSize(_map_mapUint32Uint32_codec);
-      size += mapUint64Uint64_.CalculateSize(_map_mapUint64Uint64_codec);
-      size += mapSint32Sint32_.CalculateSize(_map_mapSint32Sint32_codec);
-      size += mapSint64Sint64_.CalculateSize(_map_mapSint64Sint64_codec);
-      size += mapFixed32Fixed32_.CalculateSize(_map_mapFixed32Fixed32_codec);
-      size += mapFixed64Fixed64_.CalculateSize(_map_mapFixed64Fixed64_codec);
-      size += mapSfixed32Sfixed32_.CalculateSize(_map_mapSfixed32Sfixed32_codec);
-      size += mapSfixed64Sfixed64_.CalculateSize(_map_mapSfixed64Sfixed64_codec);
-      size += mapInt32Float_.CalculateSize(_map_mapInt32Float_codec);
-      size += mapInt32Double_.CalculateSize(_map_mapInt32Double_codec);
-      size += mapBoolBool_.CalculateSize(_map_mapBoolBool_codec);
-      size += mapStringString_.CalculateSize(_map_mapStringString_codec);
-      size += mapStringBytes_.CalculateSize(_map_mapStringBytes_codec);
-      size += mapStringNestedMessage_.CalculateSize(_map_mapStringNestedMessage_codec);
-      size += mapStringForeignMessage_.CalculateSize(_map_mapStringForeignMessage_codec);
-      size += mapStringNestedEnum_.CalculateSize(_map_mapStringNestedEnum_codec);
-      size += mapStringForeignEnum_.CalculateSize(_map_mapStringForeignEnum_codec);
+      size += mapInt32Int32_.CalculateSize(_map_mapInt32Int32_codec, context);
+      size += mapInt64Int64_.CalculateSize(_map_mapInt64Int64_codec, context);
+      size += mapUint32Uint32_.CalculateSize(_map_mapUint32Uint32_codec, context);
+      size += mapUint64Uint64_.CalculateSize(_map_mapUint64Uint64_codec, context);
+      size += mapSint32Sint32_.CalculateSize(_map_mapSint32Sint32_codec, context);
+      size += mapSint64Sint64_.CalculateSize(_map_mapSint64Sint64_codec, context);
+      size += mapFixed32Fixed32_.CalculateSize(_map_mapFixed32Fixed32_codec, context);
+      size += mapFixed64Fixed64_.CalculateSize(_map_mapFixed64Fixed64_codec, context);
+      size += mapSfixed32Sfixed32_.CalculateSize(_map_mapSfixed32Sfixed32_codec, context);
+      size += mapSfixed64Sfixed64_.CalculateSize(_map_mapSfixed64Sfixed64_codec, context);
+      size += mapInt32Float_.CalculateSize(_map_mapInt32Float_codec, context);
+      size += mapInt32Double_.CalculateSize(_map_mapInt32Double_codec, context);
+      size += mapBoolBool_.CalculateSize(_map_mapBoolBool_codec, context);
+      size += mapStringString_.CalculateSize(_map_mapStringString_codec, context);
+      size += mapStringBytes_.CalculateSize(_map_mapStringBytes_codec, context);
+      size += mapStringNestedMessage_.CalculateSize(_map_mapStringNestedMessage_codec, context);
+      size += mapStringForeignMessage_.CalculateSize(_map_mapStringForeignMessage_codec, context);
+      size += mapStringNestedEnum_.CalculateSize(_map_mapStringNestedEnum_codec, context);
+      size += mapStringForeignEnum_.CalculateSize(_map_mapStringForeignEnum_codec, context);
       if (HasOneofUint32) {
         size += 2 + pb::CodedOutputStream.ComputeUInt32Size(OneofUint32);
       }
       if (oneofFieldCase_ == OneofFieldOneofCase.OneofNestedMessage) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OneofNestedMessage);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OneofNestedMessage, context);
       }
       if (HasOneofString) {
         size += 2 + pb::CodedOutputStream.ComputeStringSize(OneofString);
@@ -3650,43 +3656,43 @@ namespace ProtobufTestMessages.Proto3 {
       if (optionalBytesWrapper_ != null) {
         size += _single_optionalBytesWrapper_codec.CalculateSizeWithTag(OptionalBytesWrapper);
       }
-      size += repeatedBoolWrapper_.CalculateSize(_repeated_repeatedBoolWrapper_codec);
-      size += repeatedInt32Wrapper_.CalculateSize(_repeated_repeatedInt32Wrapper_codec);
-      size += repeatedInt64Wrapper_.CalculateSize(_repeated_repeatedInt64Wrapper_codec);
-      size += repeatedUint32Wrapper_.CalculateSize(_repeated_repeatedUint32Wrapper_codec);
-      size += repeatedUint64Wrapper_.CalculateSize(_repeated_repeatedUint64Wrapper_codec);
-      size += repeatedFloatWrapper_.CalculateSize(_repeated_repeatedFloatWrapper_codec);
-      size += repeatedDoubleWrapper_.CalculateSize(_repeated_repeatedDoubleWrapper_codec);
-      size += repeatedStringWrapper_.CalculateSize(_repeated_repeatedStringWrapper_codec);
-      size += repeatedBytesWrapper_.CalculateSize(_repeated_repeatedBytesWrapper_codec);
+      size += repeatedBoolWrapper_.CalculateSize(_repeated_repeatedBoolWrapper_codec, context);
+      size += repeatedInt32Wrapper_.CalculateSize(_repeated_repeatedInt32Wrapper_codec, context);
+      size += repeatedInt64Wrapper_.CalculateSize(_repeated_repeatedInt64Wrapper_codec, context);
+      size += repeatedUint32Wrapper_.CalculateSize(_repeated_repeatedUint32Wrapper_codec, context);
+      size += repeatedUint64Wrapper_.CalculateSize(_repeated_repeatedUint64Wrapper_codec, context);
+      size += repeatedFloatWrapper_.CalculateSize(_repeated_repeatedFloatWrapper_codec, context);
+      size += repeatedDoubleWrapper_.CalculateSize(_repeated_repeatedDoubleWrapper_codec, context);
+      size += repeatedStringWrapper_.CalculateSize(_repeated_repeatedStringWrapper_codec, context);
+      size += repeatedBytesWrapper_.CalculateSize(_repeated_repeatedBytesWrapper_codec, context);
       if (optionalDuration_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalDuration);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalDuration, context);
       }
       if (optionalTimestamp_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalTimestamp);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalTimestamp, context);
       }
       if (optionalFieldMask_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalFieldMask);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalFieldMask, context);
       }
       if (optionalStruct_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalStruct);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalStruct, context);
       }
       if (optionalAny_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalAny);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalAny, context);
       }
       if (optionalValue_ != null) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalValue);
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(OptionalValue, context);
       }
       if (OptionalNullValue != global::Google.Protobuf.WellKnownTypes.NullValue.NullValue) {
         size += 2 + pb::CodedOutputStream.ComputeEnumSize((int) OptionalNullValue);
       }
-      size += repeatedDuration_.CalculateSize(_repeated_repeatedDuration_codec);
-      size += repeatedTimestamp_.CalculateSize(_repeated_repeatedTimestamp_codec);
-      size += repeatedFieldmask_.CalculateSize(_repeated_repeatedFieldmask_codec);
-      size += repeatedStruct_.CalculateSize(_repeated_repeatedStruct_codec);
-      size += repeatedAny_.CalculateSize(_repeated_repeatedAny_codec);
-      size += repeatedValue_.CalculateSize(_repeated_repeatedValue_codec);
-      size += repeatedListValue_.CalculateSize(_repeated_repeatedListValue_codec);
+      size += repeatedDuration_.CalculateSize(_repeated_repeatedDuration_codec, context);
+      size += repeatedTimestamp_.CalculateSize(_repeated_repeatedTimestamp_codec, context);
+      size += repeatedFieldmask_.CalculateSize(_repeated_repeatedFieldmask_codec, context);
+      size += repeatedStruct_.CalculateSize(_repeated_repeatedStruct_codec, context);
+      size += repeatedAny_.CalculateSize(_repeated_repeatedAny_codec, context);
+      size += repeatedValue_.CalculateSize(_repeated_repeatedValue_codec, context);
+      size += repeatedListValue_.CalculateSize(_repeated_repeatedListValue_codec, context);
       if (Fieldname1 != 0) {
         size += 2 + pb::CodedOutputStream.ComputeInt32Size(Fieldname1);
       }
@@ -3742,7 +3748,7 @@ namespace ProtobufTestMessages.Proto3 {
         size += 2 + pb::CodedOutputStream.ComputeInt32Size(FieldName18);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -5721,15 +5727,21 @@ namespace ProtobufTestMessages.Proto3 {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public int CalculateSize() {
+          return CalculateSize(default(pb::SizeContext));
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize(pb::SizeContext context) {
           int size = 0;
           if (A != 0) {
             size += 1 + pb::CodedOutputStream.ComputeInt32Size(A);
           }
           if (corecursive_ != null) {
-            size += 1 + pb::CodedOutputStream.ComputeMessageSize(Corecursive);
+            size += 1 + pb::CodedOutputStream.ComputeMessageSize(Corecursive, context);
           }
           if (_unknownFields != null) {
-            size += _unknownFields.CalculateSize();
+            size += _unknownFields.CalculateSize(context);
           }
           return size;
         }
@@ -5947,12 +5959,18 @@ namespace ProtobufTestMessages.Proto3 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (C != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(C);
       }
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -6122,9 +6140,15 @@ namespace ProtobufTestMessages.Proto3 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
@@ -6283,9 +6307,15 @@ namespace ProtobufTestMessages.Proto3 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
+      return CalculateSize(default(pb::SizeContext));
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize(pb::SizeContext context) {
       int size = 0;
       if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
+        size += _unknownFields.CalculateSize(context);
       }
       return size;
     }
